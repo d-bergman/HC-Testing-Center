@@ -163,7 +163,7 @@ export async function sparkAction(action, input = {}) {
   if (failure) throw failure;
   if (!result.committed || !result.snapshot.val()?.schemaVersion) throw new Error("The seat change was not saved. Check the connection and retry.");
   // A committed seat action is not repeated if its audit/history delivery is delayed.
-  await flushPending().catch(error => console.warn("History/activity delivery pending", error.message));
+  if (!["claimSeat", "releaseSeat"].includes(action)) await flushPending().catch(error => console.warn("History/activity delivery pending", error.message));
   return { ok: true, id: data.id || id };
 }
 setInterval(() => { if (auth.currentUser) flushPending().catch(() => {}); }, 15_000);

@@ -1,3 +1,7 @@
+# Version 3.0.2 - 12/3/26
+
+- Seat-map Quick Add opens immediately while confirming the seat lock. Submission stays disabled until confirmed; cancellation safely releases a claim that arrives late and unavailable seats show an error. Removed duplicate initial disconnect registration and unnecessary activity-delivery waits for claims/releases. The cross-workstation lock remains enforced.
+
 # Version 3.0.1 - 12/3/26
 
 - Added matching ADS? No/Yes switches to timer/session creation and editing, including seat-tile Quick Add. Defaults to No, remains available for non-calculator tests, and sets the existing ADS map flag directly. Clearing ADS preserves unrelated flags; older extension requests without an ADS value retain existing flags.

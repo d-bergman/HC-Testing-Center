@@ -11,6 +11,7 @@ import { LAB_SEATS, cameraColor, hasAisle } from "./seat-layout.mjs";
 import { setupInstructorAutocomplete } from "./instructor-autocomplete.js";
 import { setupDashboardActions } from "./dashboard-actions.js";
 import { AlarmController } from "./alarm-controller.js";
+import { createQuickSeatClaim } from "./quick-seat-claim.mjs";
 
 await requireSession();
 document.body.dataset.dashboardMain = "true";
@@ -166,21 +167,43 @@ async function releaseClaim() {
   try { await dashboardAction("releaseSeat", old); await cancelClaimDisconnect(); }
   catch { /* Expiry and onDisconnect also release abandoned selections. */ }
 }
-async function openQuickSeat(seat, button) {
-  await pending(button, async () => {
-    if (selectedClaim) await releaseClaim();
-    const lab = seat[0];
-    await dashboardAction("claimSeat", { lab, seat });
-    selectedClaim = { lab, seat }; await registerClaimDisconnect(seat);
+let quickReleaseTask = Promise.resolve();
+const quickClaim = createQuickSeatClaim({
+  pending({ lab, seat }) {
     $("quickSeatLabInput").value = lab; $("quickSeatSeatInput").value = seat;
     ["quickSeatStudentInput", "quickSeatTestInput", "quickSeatHoursInput", "quickSeatMinutesInput"].forEach(id => { $(id).value = ""; });
     $("quickSeatStatusInput").checked = false; setBorrowed("quickCalculatorBorrowed"); setBorrowed("quickSeatStatusCalculatorBorrowed");
     setBorrowed("quickTimerAds"); setBorrowed("quickSessionAds");
     $("quickSeatTestTypeInput").value = "CNA"; setQuickMode("timer"); updateSessionFields("quick");
-    $("quickSeatError").textContent = ""; modal("seatQuickAddModal").show();
-  });
+    $("quickSeatError").textContent = ""; $("quickSeatClaimStatus").textContent = "Confirming seat availability...";
+    $("saveQuickSeatTimerBtn").disabled = true;
+    modal("seatQuickAddModal").show();
+  },
+  async acquire(selection) {
+    await quickReleaseTask;
+    if (selectedClaim) await releaseClaim();
+    await dashboardAction("claimSeat", selection);
+  },
+  async release(selection) {
+    await dashboardAction("releaseSeat", selection);
+    await cancelClaimDisconnect();
+  },
+  ready(selection) {
+    selectedClaim = selection;
+    $("quickSeatClaimStatus").textContent = "";
+    $("saveQuickSeatTimerBtn").disabled = false;
+  },
+  failed(error) {
+    $("quickSeatClaimStatus").textContent = "";
+    $("quickSeatError").textContent = error.message;
+  }
+});
+async function openQuickSeat(seat, button) {
+  if ($("seatQuickAddModal").classList.contains("show") || $("seatQuickAddModal").getAttribute("aria-modal") === "true") return;
+  await pending(button, () => quickClaim.open({ lab: seat[0], seat }));
 }
-$("seatQuickAddModal").addEventListener("hidden.bs.modal", () => { releaseClaim(); setBorrowed("quickCalculatorBorrowed"); setBorrowed("quickSeatStatusCalculatorBorrowed"); setBorrowed("quickTimerAds"); setBorrowed("quickSessionAds"); });
+$("seatQuickAddModal").addEventListener("hide.bs.modal", () => { quickClaim.cancel(); $("saveQuickSeatTimerBtn").disabled = true; });
+$("seatQuickAddModal").addEventListener("hidden.bs.modal", () => { quickReleaseTask = releaseClaim(); setBorrowed("quickCalculatorBorrowed"); setBorrowed("quickSeatStatusCalculatorBorrowed"); setBorrowed("quickTimerAds"); setBorrowed("quickSessionAds"); });
 setInterval(async () => {
   if (!selectedClaim || claimBusy || $("saveQuickSeatTimerBtn").disabled) return;
   claimBusy = true;
