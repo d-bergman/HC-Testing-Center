@@ -1,3 +1,4 @@
+import { APP_VERSION } from "./update-check.mjs";
 import {
   getDatabase,
   ref,
@@ -356,8 +357,7 @@ onValue(guidesRef, snapshot => {
 
 async function loadVersion() {
   try {
-    const response = await fetch("./assets/data/version.txt");
-    const version = (await response.text()).trim();
+    const version = APP_VERSION;
 
     document.querySelectorAll(".app-version").forEach(el => {
       el.textContent = version;

@@ -1,3 +1,9 @@
+# Version 3.0.3 - 12/3/26
+
+- Fixed Refresh Dashboard reloading cached modules and leaving the update notice visible. Refresh now requests a unique page URL; production pages use content-hashed JavaScript entry points and shared chunks plus versioned stylesheet URLs.
+- Version labels now use the loaded application version instead of a separately cached version.txt fetch. Release manifest, footer and package version are aligned at 3.0.3. Older tabs may need one final Ctrl+F5 to load this corrected refresh mechanism.
+- Added a repeatable release build; local development continues to use editable source modules. Older hashed assets are retained so already-open tabs do not lose their dependencies.
+
 # Version 3.0.2 - 12/3/26
 
 - Seat-map Quick Add opens immediately while confirming the seat lock. Submission stays disabled until confirmed; cancellation safely releases a claim that arrives late and unavailable seats show an error. Removed duplicate initial disconnect registration and unnecessary activity-delivery waits for claims/releases. The cross-workstation lock remains enforced.

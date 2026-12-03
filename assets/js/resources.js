@@ -1,3 +1,4 @@
+import { APP_VERSION } from "./update-check.mjs";
 import {
   getDatabase,
   ref,
@@ -349,11 +350,10 @@ confirmDeleteResourceBtn.addEventListener("click", async () => {
   deletingResourceId = null;
 });
 
-// Load app version from version.txt and display it in the UI
+// Display the version of this loaded release, not a separately cached text file.
 async function loadVersion() {
   try {
-    const response = await fetch("./assets/data/version.txt");
-    const version = (await response.text()).trim();
+    const version = APP_VERSION;
 
     document.querySelectorAll(".app-version").forEach(el => {
       el.textContent = version;

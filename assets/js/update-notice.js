@@ -1,9 +1,11 @@
-import { createUpdateCheck } from "./update-check.mjs";
+import { createUpdateCheck, getUpdateUrl } from "./update-check.mjs";
 
 const releaseUrl = new URL("../../version.json", import.meta.url);
 let notice;
+let availableVersion;
 
 function showUpdate(version) {
+  availableVersion = version;
   if (!notice) {
     notice = document.createElement("aside");
     notice.className = "dashboard-update-notice";
@@ -16,7 +18,11 @@ function showUpdate(version) {
     button.type = "button";
     button.className = "btn btn-primary-custom";
     button.textContent = "Refresh Dashboard";
-    button.addEventListener("click", () => window.location.reload());
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      button.textContent = "Refreshing...";
+      window.location.assign(getUpdateUrl(window.location.href, availableVersion));
+    });
     notice.append(title, message, button);
     document.body.appendChild(notice);
   }

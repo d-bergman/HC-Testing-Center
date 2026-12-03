@@ -1,10 +1,25 @@
-# 3.0.0 Local Review
+# Local Review and Release Builds
 
 CURRENT MODE: Spark. See `SPARK-LIVE-SETUP.md`. The Functions-specific production
 gate below is archived planning material. The current dev launcher starts Auth
 and RTDB emulators only, and the browser never calls the Functions endpoint.
 
-This checkout is a local-only preview. Nothing has been deployed to production.
+Local review uses emulators, separate from the deployed production dashboard.
+See `SPARK-LIVE-SETUP.md` for the recorded production cutover.
+
+## Cache-Safe Releases
+
+Run `npm run build:release` after changing frontend sources or the release version
+and before committing a release. It writes content-hashed browser modules and
+updates all production HTML entry points and versioned stylesheet URLs. Commit
+the generated `assets/dist` files and `assets/release-manifest.json` alongside
+the source. Keep older generated files so open tabs retain their dependencies.
+The release tests reject stale builds or mismatched version labels.
+
+The local dev server maps generated entries back to editable source modules.
+Run `node scripts/test-update-browser.mjs` for a cacheable two-release fixture at
+`http://127.0.0.1:8766/index.html`; Refresh Dashboard should load the new version
+and remove the notice without a hard refresh. This fixture never uses Firebase.
 
 ## Start and Test
 

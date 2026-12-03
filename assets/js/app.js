@@ -12,6 +12,7 @@ import { setupInstructorAutocomplete } from "./instructor-autocomplete.js";
 import { setupDashboardActions } from "./dashboard-actions.js";
 import { AlarmController } from "./alarm-controller.js";
 import { createQuickSeatClaim } from "./quick-seat-claim.mjs";
+import { APP_VERSION } from "./update-check.mjs";
 
 await requireSession();
 document.body.dataset.dashboardMain = "true";
@@ -357,5 +358,5 @@ document.addEventListener("click", event => { if (event.target.closest('a[href="
 const helpBody = document.querySelector("#helpModal .modal-body"); helpBody?.addEventListener("scroll", () => { $("helpBackToTopBtn").style.display = helpBody.scrollTop > 150 ? "block" : "none"; }); $("helpBackToTopBtn")?.addEventListener("click", () => helpBody.scrollTo({ top: 0, behavior: "smooth" }));
 $("dismissStartupSoundBtn").addEventListener("click", async () => { if (await alarm.enableSound()) { sessionStorage.setItem("startupSoundReminderDismissed", "true"); modal("startupSoundModal").hide(); } });
 if (sessionStorage.getItem("startupSoundReminderDismissed") !== "true") setTimeout(() => modal("startupSoundModal").show(), 400);
-fetch("assets/data/version.txt").then(response => response.text()).then(version => document.querySelectorAll(".app-version").forEach(element => { element.textContent = version.trim(); }));
+document.querySelectorAll(".app-version").forEach(element => { element.textContent = APP_VERSION; });
 setupDashboardActions(db); renderTimers(); renderSessions(); renderSeats(); renderHistory();

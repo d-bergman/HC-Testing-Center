@@ -1,6 +1,6 @@
 {
   "name": "hc-testing-center",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24.12.0" },
@@ -8,6 +8,7 @@
     "dev": "node scripts/dev.mjs",
     "seed:local": "node scripts/seed-local.mjs",
     "build:vendor": "node scripts/build-vendor.mjs",
+    "build:release": "node scripts/build-release.mjs",
     "package:extension": "node scripts/package-extension.mjs",
     "test": "node --experimental-vm-modules --test tests/*.test.mjs",
     "test:integration": "node --experimental-vm-modules --test tests/integration/*.test.mjs"

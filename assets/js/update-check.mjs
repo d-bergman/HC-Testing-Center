@@ -1,4 +1,11 @@
-export const APP_VERSION = "3.0.2";
+export const APP_VERSION = "3.0.3";
+
+export function getUpdateUrl(currentUrl, version, now = Date.now()) {
+  const url = new URL(currentUrl);
+  url.searchParams.set("_dashboard_release", version);
+  url.searchParams.set("_refresh", String(now));
+  return url.href;
+}
 
 export function isNewerVersion(candidate, current = APP_VERSION) {
   const parse = value => typeof value === "string" && /^\d+\.\d+\.\d+$/.test(value) ? value.split(".").map(Number) : null;

@@ -24,7 +24,15 @@ export function startServer(port = 8765) {
     if (!allowed || !file.startsWith(root + path.sep) || pathname.includes("/.") || !fs.existsSync(file) || !fs.statSync(file).isFile()) { response.writeHead(404).end("Not found"); return; }
     response.setHeader("Content-Type", types[path.extname(file)] || "application/octet-stream");
     response.setHeader("Cache-Control", "no-store"); response.setHeader("X-Content-Type-Options", "nosniff");
-    if (path.extname(file) === ".html") response.end(fs.readFileSync(file, "utf8").replace("</body>", reload + "</body>"));
+    if (path.extname(file) === ".html") {
+      let html = fs.readFileSync(file, "utf8");
+      const manifestFile = path.join(root, "assets/release-manifest.json");
+      if (fs.existsSync(manifestFile)) {
+        const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+        for (const [source, built] of Object.entries(manifest.entries)) html = html.replaceAll(`src="${built}"`, `src="${source}"`);
+      }
+      response.end(html.replace("</body>", reload + "</body>"));
+    }
     else fs.createReadStream(file).pipe(response);
   });
   let timer;

@@ -1,0 +1,20 @@
+{
+  "version": "3.0.3",
+  "entries": {
+    "assets/js/metrics.js": "assets/dist/metrics-522OUNNE.js",
+    "assets/js/app.js": "assets/dist/app-GXSSLCZ7.js",
+    "assets/js/admin.js": "assets/dist/admin-MUF7YXX7.js",
+    "assets/js/active-timers.js": "assets/dist/active-timers-MX2GMFET.js",
+    "assets/js/global-alarm.js": "assets/dist/global-alarm-HUWCKPST.js",
+    "assets/js/directory.js": "assets/dist/directory-6DZEJJKR.js",
+    "assets/js/resources.js": "assets/dist/resources-H7WBIPE4.js",
+    "assets/js/guides.js": "assets/dist/guides-5JEC4VWC.js",
+    "assets/js/faq.js": "assets/dist/faq-47Q7URG5.js"
+  },
+  "styles": {
+    "assets/css/main.css": "assets/css/main.css?v=3.0.3",
+    "assets/css/session.css": "assets/css/session.css?v=3.0.3",
+    "assets/css/admin.css": "assets/css/admin.css?v=3.0.3",
+    "assets/css/active-timers.css": "assets/css/active-timers.css?v=3.0.3"
+  }
+}

@@ -11,6 +11,7 @@ import "./update-notice.js";
 import "./brand-protection.js";
 import { setupFeedback } from "./feedback.js";
 import { resolveTheme } from "./theme-calendar.mjs";
+import { APP_VERSION } from "./update-check.mjs";
 
 export let currentProfile = null;
 export let displaySettings = { displayTheme: "winter", untimedInstructors: ["Thoele", "Shryock"] };
@@ -163,6 +164,7 @@ onAuthStateChanged(auth, user => {
     document.getElementById("passwordScreen")?.remove();
     document.getElementById("appLoader")?.remove();
     document.body.dataset.authReady = "true";
+    document.querySelectorAll(".app-version").forEach(element => { element.textContent = APP_VERSION; });
     document.getElementById("appShell")?.classList.remove("startup-hidden");
     mountAccountCorner();
     setupFeedback(currentProfile);
