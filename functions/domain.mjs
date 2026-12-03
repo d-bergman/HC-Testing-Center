@@ -137,6 +137,11 @@ export function mutateWorkspace(state, action, data, actor, now, operationId) {
     const id = previous?.id || operationId;
     const record = previous ? { ...previous } : { id, flag: "none", createdAtMs: now, createdAt: new Date(now).toISOString(), createdBy: actor.uid, createdByName: actor.name };
     Object.assign(record, { lab, seat, student });
+    if (data.ads != null) {
+      if (typeof data.ads !== "boolean") throw new DomainError("ADS must be Yes or No.");
+      if (data.ads) record.flag = "ADS";
+      else if (record.flag === "ADS") record.flag = "none";
+    }
     if (kind === "timer") {
       record.test = text(data.test, "Instructor", 64);
       record.calculatorBorrowed = Boolean(data.calculatorBorrowed);

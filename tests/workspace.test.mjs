@@ -10,6 +10,30 @@ const timerData = { lab: "C", seat: "C1", student: "Example", test: "Shryock", r
 const sessionData = { lab: "C", seat: "C1", student: "Example", testType: "CNA", status: "Occupied", connectionId: "desk-1" };
 const mutate = (state, action, data, id = "record", actor = staff, at = now) => mutateWorkspace(structuredClone(state), action, data, actor, at, id);
 
+test("ADS switches apply to both timers and sessions, defaulting to No", () => {
+  for (const [action, data, collection] of [["createTimer", timerData, "timers"], ["createSession", sessionData, "seatStatuses"]]) {
+    assert.equal(mutate({}, action, { ...data, ads: true })[collection].record.flag, "ADS");
+    assert.equal(mutate({}, action, { ...data, ads: false })[collection].record.flag, "none");
+    assert.equal(mutate({}, action, data)[collection].record.flag, "none");
+    assert.throws(() => mutate({}, action, { ...data, ads: "yes" }), /ADS must be/);
+  }
+});
+
+test("editing ADS clears only ADS and older callers preserve existing flags and timer timing", () => {
+  for (const [create, edit, data, collection] of [["createTimer", "editTimer", timerData, "timers"], ["createSession", "editSession", sessionData, "seatStatuses"]]) {
+    let state = mutate({}, create, { ...data, ads: true });
+    const original = structuredClone(state[collection].record);
+    state = mutate(state, edit, { ...data, id: "record", ads: false, changeDuration: false }, "edited");
+    assert.equal(state[collection].record.flag, "none");
+    if (collection === "timers") assert.equal(state.timers.record.pausedRemaining, original.pausedRemaining);
+    state[collection].record.flag = "Misconduct";
+    state = mutate(state, edit, { ...data, id: "record", ads: false, changeDuration: false }, "edited2");
+    assert.equal(state[collection].record.flag, "Misconduct");
+    state = mutate(state, edit, { ...data, id: "record", changeDuration: false }, "legacy");
+    assert.equal(state[collection].record.flag, "Misconduct");
+  }
+});
+
 test("history deletion requires Elevated, Manager or Developer", () => {
   const state = { history: { example: { seat: "C1" } } };
   assert.throws(() => mutate(state, "deleteHistory", { id: "example" }), /role does not allow/);

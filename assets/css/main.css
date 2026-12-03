@@ -144,18 +144,30 @@ h2 {
 
 .form-control,
 .form-select {
+  --field-background: #0a1726;
   background-color: #0a1726;
+  color-scheme: dark;
   border: 1px solid #38506b;
   color: var(--text);
 }
 
 .form-control:focus,
 .form-select:focus {
+  --field-focus-ring: 0 0 0 0.2rem rgba(31, 122, 224, 0.2);
   background-color: #0a1726;
   color: var(--text);
   border-color: var(--blue);
   box-shadow: 0 0 0 0.2rem rgba(31, 122, 224, 0.2);
 }
+
+.form-control:is(:autofill, :-webkit-autofill) {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  box-shadow: inset 0 0 0 1000px var(--field-background), var(--field-focus-ring, 0 0 0 0 transparent) !important;
+}
+
+.switch-choice-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+.ads-choice-field { flex: 0 0 74px; width: 74px; }
 
 .form-control::placeholder {
   color: #7f8a99;

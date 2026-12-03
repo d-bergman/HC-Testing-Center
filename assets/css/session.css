@@ -95,7 +95,7 @@ html[data-theme="winter"] .app-header::before, html[data-theme="winter"] .panel:
 html[data-theme="winter"] .app-header h1::after { content: "❄"; color: #c1d8eb; font-size: 24px; display: inline-block; margin-left: 18px; vertical-align: middle; }
 html[data-theme="winter"] .room { border-color: #a6b4c4; }
 html[data-theme="winter"] .btn-primary-custom, html[data-theme="winter"] .form-mode-btn.active, html[data-theme="winter"] .map-btn[data-lab="C"] { background: linear-gradient(115deg, #596de8, #4957c5); }
-html[data-theme="winter"] .form-control, html[data-theme="winter"] .form-select { border-color: #566679; background-color: #111c2b; }
+html[data-theme="winter"] .form-control, html[data-theme="winter"] .form-select { --field-background: #111c2b; border-color: #566679; background-color: #111c2b; }
 html[data-theme="winter"] .timer-window { background: #0e1421; }
 html[data-theme="spring"] { --border: #507c74; --panel: #0e211f; --muted: #b4d1c6; --season-frame: url("../img/spring-frame.png"); }
 html[data-theme="spring"] body { background: #0b1918; }

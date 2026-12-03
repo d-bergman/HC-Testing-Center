@@ -11,13 +11,13 @@ test("release manifest and frontend match package version", async () => {
 });
 
 test("only newer valid semantic releases trigger updates", () => {
-  for (const version of ["3.0.1", "3.1.0", "4.0.0", "3.0.10"]) assert.equal(isNewerVersion(version), true);
-  for (const version of ["3.0.0", "2.7.3", "invalid", "3.0", null, "<script>"]) assert.equal(isNewerVersion(version), false);
+  for (const version of ["3.0.1", "3.1.0", "4.0.0", "3.0.10"]) assert.equal(isNewerVersion(version, "3.0.0"), true);
+  for (const version of ["3.0.0", "2.7.3", "invalid", "3.0", null, "<script>"]) assert.equal(isNewerVersion(version, "3.0.0"), false);
 });
 
 test("notice persists without repeated announcements or automatic refresh", async () => {
   const updates = [];
-  const check = createUpdateCheck({ fetchRelease: async () => ({ version: "3.0.1" }), onUpdate: version => updates.push(version) });
+  const check = createUpdateCheck({ currentVersion: "3.0.0", fetchRelease: async () => ({ version: "3.0.1" }), onUpdate: version => updates.push(version) });
   await check();
   await check();
   assert.deepEqual(updates, ["3.0.1"]);
@@ -26,7 +26,7 @@ test("notice persists without repeated announcements or automatic refresh", asyn
 test("failed checks recover and overlapping requests are skipped", async () => {
   let calls = 0, finish;
   const updates = [];
-  const check = createUpdateCheck({ fetchRelease: async () => {
+  const check = createUpdateCheck({ currentVersion: "3.0.0", fetchRelease: async () => {
     calls++;
     if (calls === 1) throw new Error("offline");
     return new Promise(resolve => { finish = resolve; });
@@ -56,7 +56,7 @@ test("notice has only a refresh action and never reloads until clicked", async (
       return { ok: true, json: async () => ({ version: "3.0.1" }) };
     }, setInterval() {}
   });
-  const dependency = new vm.SyntheticModule(["createUpdateCheck"], function () { this.setExport("createUpdateCheck", createUpdateCheck); }, { context });
+  const dependency = new vm.SyntheticModule(["createUpdateCheck"], function () { this.setExport("createUpdateCheck", options => createUpdateCheck({ ...options, currentVersion: "3.0.0" })); }, { context });
   const module = new vm.SourceTextModule(await readFile(new URL("../assets/js/update-notice.js", import.meta.url), "utf8"), {
     context, initializeImportMeta(meta) { meta.url = "http://localhost:8765/assets/js/update-notice.js"; }
   });

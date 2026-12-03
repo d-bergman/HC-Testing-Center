@@ -1,3 +1,10 @@
+# Version 3.0.1 - 12/3/26
+
+- Added matching ADS? No/Yes switches to timer/session creation and editing, including seat-tile Quick Add. Defaults to No, remains available for non-calculator tests, and sets the existing ADS map flag directly. Clearing ADS preserves unrelated flags; older extension requests without an ADS value retain existing flags.
+
+- Fixed browser-autofilled form fields appearing pale blue/white instead of matching the dark dashboard theme. Preserves readable text, caret and focus styling, including the Winter theme. Timer behavior is unchanged.
+- Advanced the update manifest and frontend version together so open 3.0.0 dashboards can offer Refresh Dashboard. The unchanged Chrome extension remains at 3.0.0.
+
 # Version 3.0.0 - 12/3/26
 
 ## Spark Release Preparation

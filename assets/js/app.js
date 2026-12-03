@@ -16,6 +16,25 @@ await requireSession();
 document.body.dataset.dashboardMain = "true";
 const $ = id => document.getElementById(id);
 const modal = id => bootstrap.Modal.getOrCreateInstance($(id));
+function addAdsSwitch(field, name, placement) {
+  const choice = document.createElement("div");
+  choice.className = "ads-choice-field";
+  choice.innerHTML = `<label class="form-label d-block">ADS?</label><label class="form-switch-control calculator-switch"><input type="checkbox" name="${name}" role="switch" aria-label="ADS" /><span class="form-switch-track"><span class="form-switch-thumb"></span><span class="form-switch-off">No</span><span class="form-switch-on">Yes</span></span></label>`;
+  if (placement === "sibling") field.after(choice);
+  else if (placement === "row") {
+    const row = document.createElement("div"); row.className = "col-12 switch-choice-row";
+    field.before(row); field.classList.remove("col-12"); row.append(field, choice);
+  } else {
+    const calculator = document.createElement("div"); calculator.append(...field.childNodes);
+    field.classList.add("switch-choice-row"); field.append(calculator, choice);
+  }
+}
+addAdsSwitch($("calculatorBorrowedField"), "mainTimerAds");
+addAdsSwitch($("seatStatusCalculatorBorrowedField"), "mainSessionAds", "sibling");
+addAdsSwitch($("quickCalculatorBorrowedField"), "quickTimerAds");
+addAdsSwitch($("quickSeatStatusCalculatorBorrowedField"), "quickSessionAds", "row");
+addAdsSwitch(document.querySelector('input[name="editCalculatorBorrowed"]').closest(".col-12"), "editTimerAds");
+addAdsSwitch($("editSessionCalculatorField"), "editSessionAds", "row");
 let timers = [], sessions = [], history = [], announcements = [], claims = {}, instructors = [];
 let activeLab = "C", mainMode = "timer", quickMode = "timer", historyLimit = 25;
 let selectedClaim = null, claimBusy = false, editingTimer = null, editingSession = null, flagTarget = null, editingAnnouncement = null, editDuration = 0;
@@ -129,7 +148,7 @@ async function confirmReplacement(item) {
 async function createMain(button) {
   await pending(button, async () => {
     const lab = $("labInput").value, seat = normalizeSeat(lab, $("seatInput").value);
-    const data = { lab, seat, student: $("studentInput").value.trim() };
+    const data = { lab, seat, student: $("studentInput").value.trim(), ads: borrowed(mainMode === "timer" ? "mainTimerAds" : "mainSessionAds") };
     if (mainMode === "timer") Object.assign(data, { test: $("testInput").value.trim(), requestedSeconds: requestedSeconds("hoursInput", "minutesInput"), calculatorBorrowed: borrowed("calculatorBorrowed") });
     else Object.assign(data, { testType: $("testTypeInput").value, status: $("seatStatusInput").checked ? "Reserved" : "Occupied", instructorLastName: $("sessionInstructorInput").value, calculatorBorrowed: borrowed("seatStatusCalculatorBorrowed") });
     const occupied = occupant(seat);
@@ -137,6 +156,7 @@ async function createMain(button) {
     await dashboardAction(mainMode === "timer" ? "createTimer" : "createSession", data);
     ["seatInput", "studentInput", "testInput", "hoursInput", "minutesInput"].forEach(id => { $(id).value = ""; });
     $("seatStatusInput").checked = false; setBorrowed("calculatorBorrowed"); setBorrowed("seatStatusCalculatorBorrowed");
+    setBorrowed("mainTimerAds"); setBorrowed("mainSessionAds");
   });
 }
 
@@ -155,11 +175,12 @@ async function openQuickSeat(seat, button) {
     $("quickSeatLabInput").value = lab; $("quickSeatSeatInput").value = seat;
     ["quickSeatStudentInput", "quickSeatTestInput", "quickSeatHoursInput", "quickSeatMinutesInput"].forEach(id => { $(id).value = ""; });
     $("quickSeatStatusInput").checked = false; setBorrowed("quickCalculatorBorrowed"); setBorrowed("quickSeatStatusCalculatorBorrowed");
+    setBorrowed("quickTimerAds"); setBorrowed("quickSessionAds");
     $("quickSeatTestTypeInput").value = "CNA"; setQuickMode("timer"); updateSessionFields("quick");
     $("quickSeatError").textContent = ""; modal("seatQuickAddModal").show();
   });
 }
-$("seatQuickAddModal").addEventListener("hidden.bs.modal", () => { releaseClaim(); setBorrowed("quickCalculatorBorrowed"); setBorrowed("quickSeatStatusCalculatorBorrowed"); });
+$("seatQuickAddModal").addEventListener("hidden.bs.modal", () => { releaseClaim(); setBorrowed("quickCalculatorBorrowed"); setBorrowed("quickSeatStatusCalculatorBorrowed"); setBorrowed("quickTimerAds"); setBorrowed("quickSessionAds"); });
 setInterval(async () => {
   if (!selectedClaim || claimBusy || $("saveQuickSeatTimerBtn").disabled) return;
   claimBusy = true;
@@ -169,7 +190,7 @@ setInterval(async () => {
 }, 25_000);
 $("saveQuickSeatTimerBtn").addEventListener("click", event => pending(event.currentTarget, async () => {
   if (!selectedClaim) throw new Error("This selection expired. Choose the seat again.");
-  const data = { ...selectedClaim, student: $("quickSeatStudentInput").value.trim() };
+  const data = { ...selectedClaim, student: $("quickSeatStudentInput").value.trim(), ads: borrowed(quickMode === "timer" ? "quickTimerAds" : "quickSessionAds") };
   if (quickMode === "timer") Object.assign(data, { test: $("quickSeatTestInput").value.trim(), requestedSeconds: requestedSeconds("quickSeatHoursInput", "quickSeatMinutesInput"), calculatorBorrowed: borrowed("quickCalculatorBorrowed") });
   else Object.assign(data, { testType: $("quickSeatTestTypeInput").value, status: $("quickSeatStatusInput").checked ? "Reserved" : "Occupied", instructorLastName: $("quickSessionInstructorInput").value, calculatorBorrowed: borrowed("quickSeatStatusCalculatorBorrowed") });
   await dashboardAction(quickMode === "timer" ? "createTimer" : "createSession", data); modal("seatQuickAddModal").hide();
@@ -208,12 +229,13 @@ function openEditTimer(id) {
   $("editLabInput").value = timer.lab; $("editSeatInput").value = timer.seat; $("editStudentInput").value = timer.student; $("editTestInput").value = timer.test;
   editDuration = getRemainingSeconds(timer);
   $("editHoursInput").value = Math.floor(editDuration / 3600); $("editMinutesInput").value = Math.floor(editDuration / 60) % 60; $("editSecondsInput").value = editDuration % 60;
+  setBorrowed("editTimerAds", timer.flag === "ADS");
   setBorrowed("editCalculatorBorrowed", timer.calculatorBorrowed); $("editTimerError").textContent = ""; modal("editTimerModal").show();
 }
 $("saveEditTimerBtn").addEventListener("click", event => pending(event.currentTarget, async () => {
   if (!editingTimer) return;
   const duration = requestedSeconds("editHoursInput", "editMinutesInput", "editSecondsInput");
-  await dashboardAction("editTimer", { ...editingTimer, lab: $("editLabInput").value, seat: $("editSeatInput").value, student: $("editStudentInput").value.trim(), test: $("editTestInput").value.trim(), requestedSeconds: duration, changeDuration: duration !== editDuration, calculatorBorrowed: borrowed("editCalculatorBorrowed") });
+  await dashboardAction("editTimer", { ...editingTimer, lab: $("editLabInput").value, seat: $("editSeatInput").value, student: $("editStudentInput").value.trim(), test: $("editTestInput").value.trim(), requestedSeconds: duration, changeDuration: duration !== editDuration, calculatorBorrowed: borrowed("editCalculatorBorrowed"), ads: borrowed("editTimerAds") });
   modal("editTimerModal").hide();
 }, $("editTimerError")));
 function openEditSession(id) {
@@ -222,11 +244,12 @@ function openEditSession(id) {
   $("editSessionLabInput").value = item.lab; $("editSessionSeatInput").value = item.seat; $("editSessionStudentInput").value = item.student || "";
   $("editSessionTypeInput").value = item.testType; $("editSessionStatusInput").checked = item.status === "Reserved";
   $("editSessionInstructorInput").value = item.instructorLastName || ""; setBorrowed("editSessionCalculatorBorrowed", item.calculatorBorrowed);
+  setBorrowed("editSessionAds", item.flag === "ADS");
   $("editSessionError").textContent = ""; updateSessionFields("edit"); modal("editSessionModal").show();
 }
 $("saveEditSessionBtn").addEventListener("click", event => pending(event.currentTarget, async () => {
   if (!editingSession) return;
-  await dashboardAction("editSession", { ...editingSession, lab: $("editSessionLabInput").value, seat: $("editSessionSeatInput").value, student: $("editSessionStudentInput").value.trim(), testType: $("editSessionTypeInput").value, status: $("editSessionStatusInput").checked ? "Reserved" : "Occupied", instructorLastName: $("editSessionInstructorInput").value, calculatorBorrowed: borrowed("editSessionCalculatorBorrowed") });
+  await dashboardAction("editSession", { ...editingSession, lab: $("editSessionLabInput").value, seat: $("editSessionSeatInput").value, student: $("editSessionStudentInput").value.trim(), testType: $("editSessionTypeInput").value, status: $("editSessionStatusInput").checked ? "Reserved" : "Occupied", instructorLastName: $("editSessionInstructorInput").value, calculatorBorrowed: borrowed("editSessionCalculatorBorrowed"), ads: borrowed("editSessionAds") });
   modal("editSessionModal").hide();
 }, $("editSessionError")));
 

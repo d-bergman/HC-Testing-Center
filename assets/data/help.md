@@ -30,6 +30,8 @@ The **Staff** tab on Metrics ranks recorded timer and session creations, with se
 
 ## Quick Add
 
+Use **ADS?** beside Calculator when adding or editing a timer or session. Yes applies the ADS seat flag directly; No removes an ADS flag without clearing unrelated flags. The switch defaults to No for new entries and stays available for tests without a calculator option. The Flag command remains available for other seat flags.
+
 Use **Actions** beside Menu to add an instructor, resource, guide, or FAQ without leaving the dashboard. Each form uses the same fields as its directory page.
 
 ## Adding a Timer
