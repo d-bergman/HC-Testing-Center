@@ -1,4 +1,3 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
   getDatabase,
   ref,
@@ -7,21 +6,13 @@ import {
   update,
   remove,
   onValue
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+} from "../vendor/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "RemovedKEY",
-  authDomain: "hc-testing-center.firebaseapp.com",
-  databaseURL: "https://hc-testing-center-default-rtdb.firebaseio.com",
-  projectId: "hc-testing-center",
-  storageBucket: "hc-testing-center.firebasestorage.app",
-  messagingSenderId: "555153286496",
-  appId: "1:555153286496:web:76dddf80bd00af838f2a05"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+import { db } from "./firebase.js";
+import { requireSession } from "./session.js";
+import { escapeHtml as esc, pending, safeMarkdown, safeUrl, snapshotRecords } from "./safe-ui.js";
+import { trackOpen } from "./reference-service.js";
+await requireSession();
 
 // Database References
 const guidesRef = ref(db, "guides");
@@ -133,7 +124,7 @@ function renderGuides() {
             class="guide-title-button"
             onclick="openGuideModal('${guide.id}')"
           >
-            ${guide.title}
+            ${esc(guide.title)}
           </button>
 
           ${
@@ -151,17 +142,17 @@ function renderGuides() {
         </div>
 
         <div class="resource-meta">
-          ${guide.category || "Uncategorized"} • Created ${guide.createdAt || "-"} • Opened ${guide.openCount || 0} times
+          ${esc(guide.category || "Uncategorized")} • Created ${esc(guide.createdAt || "-")} • Opened ${guide.openCount || 0} times
         </div>
 
         ${
           guide.updatedAt
-            ? `<div class="resource-meta">Last edited ${guide.updatedAt}</div>`
+            ? `<div class="resource-meta">Last edited ${esc(guide.updatedAt)}</div>`
             : ""
         }
 
         <div class="resource-description">
-          ${getGuideSummary(guide.content)}
+          ${esc(getGuideSummary(guide.content))}
         </div>
       </div>
 
@@ -222,10 +213,10 @@ function updateGuideCategoryFilter() {
     guideCategoryFilter.appendChild(option);
   });
 
-  guideCategoryFilter.value = currentValue;
+  guideCategoryFilter.value = categories.includes(currentValue) ? currentValue : "";
 }
 
-function addGuide() {
+async function addGuide() {
   const title = guideTitleInput.value.trim();
   const category = guideCategoryInput.value.trim();
   const content = guideContentInput.value.trim();
@@ -248,40 +239,36 @@ function addGuide() {
     createdAtMs: Date.now()
   };
 
-  set(newGuideRef, guide);
+  await set(newGuideRef, guide);
 
   guideTitleInput.value = "";
   guideCategoryInput.value = "";
   guideContentInput.value = "";
 }
 
-addGuideBtn.addEventListener("click", addGuide);
+addGuideBtn.addEventListener("click", event => pending(event.currentTarget, addGuide, guideError));
 guideSearchInput.addEventListener("input", renderGuides);
 guideCategoryFilter.addEventListener("change", renderGuides);
 
 
-window.openGuideModal = function(id) {
+window.openGuideModal = async function(id) {
   const guide = guides.find(g => g.id === id);
   if (!guide) return;
 
-  update(ref(db, `guides/${id}`), {
-    openCount: (guide.openCount || 0) + 1,
-    lastOpenedAt: new Date().toLocaleString(),
-    lastOpenedAtMs: Date.now()
-  });
+  await trackOpen(db, "guides", id);
 
   viewGuideTitle.textContent = guide.title || "Guide";
 
   viewGuideMeta.textContent =
-    `${guide.category || "Uncategorized"} • Opened ${(guide.openCount || 0) + 1} times`;
+    `${esc(guide.category || "Uncategorized")} • Opened ${(guide.openCount || 0) + 1} times`;
 
   viewGuideContent.innerHTML =
-    marked.parse(guide.content || "");
+    safeMarkdown(guide.content || "");
 
   viewGuideModal.show();
 };
 
-window.openEditGuideModal = function(id) {
+window.openEditGuideModal = async function(id) {
   const guide = guides.find(g => g.id === id);
   if (!guide) return;
 
@@ -295,7 +282,7 @@ window.openEditGuideModal = function(id) {
   editGuideModal.show();
 };
 
-saveEditGuideBtn.addEventListener("click", () => {
+saveEditGuideBtn.addEventListener("click", async () => {
   const guide = guides.find(g => g.id === editingGuideId);
   if (!guide) return;
 
@@ -310,7 +297,7 @@ saveEditGuideBtn.addEventListener("click", () => {
     return;
   }
 
-  update(ref(db, `guides/${editingGuideId}`), {
+  await update(ref(db, `guides/${editingGuideId}`), {
     title,
     category,
     content,
@@ -322,31 +309,31 @@ saveEditGuideBtn.addEventListener("click", () => {
   editingGuideId = null;
 });
 
-window.toggleGuidePin = function(id) {
+window.toggleGuidePin = async function(id) {
   const guide = guides.find(g => g.id === id);
   if (!guide) return;
 
-  update(ref(db, `guides/${id}`), {
+  await update(ref(db, `guides/${id}`), {
     pinned: !guide.pinned
   });
 };
 
-window.openDeleteGuideModal = function(id) {
+window.openDeleteGuideModal = async function(id) {
   const guide = guides.find(g => g.id === id);
   if (!guide) return;
 
   deletingGuideId = id;
 
   deleteGuideMessage.textContent =
-    `Delete guide "${guide.title}"?`;
+    `Delete guide "${esc(guide.title)}"?`;
 
   deleteGuideModal.show();
 };
 
-confirmDeleteGuideBtn.addEventListener("click", () => {
+confirmDeleteGuideBtn.addEventListener("click", async () => {
   if (!deletingGuideId) return;
 
-  remove(ref(db, `guides/${deletingGuideId}`));
+  await remove(ref(db, `guides/${deletingGuideId}`));
 
   deleteGuideModal.hide();
   deletingGuideId = null;
@@ -355,7 +342,7 @@ confirmDeleteGuideBtn.addEventListener("click", () => {
 onValue(guidesRef, snapshot => {
   const data = snapshot.val() || {};
 
-  guides = Object.values(data).sort((a, b) => {
+  guides = snapshotRecords(snapshot).sort((a, b) => {
   if ((a.pinned || false) !== (b.pinned || false)) {
     return (b.pinned || false) - (a.pinned || false);
   }

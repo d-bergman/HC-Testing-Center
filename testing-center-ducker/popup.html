@@ -323,6 +323,7 @@ input::placeholder {
 </select>
 
 <input id="statusSeat" type="text" placeholder="Seat" maxlength="3">
+<input id="statusStudent" type="text" placeholder="Student (optional)" maxlength="64">
 
 <select id="statusType">
   <option value="CNA">CNA</option>
@@ -332,9 +333,12 @@ input::placeholder {
   <option value="Placement">Placement</option>
   <option value="HonorLock">HonorLock</option>
   <option value="Blackboard">Blackboard</option>
+  <option value="Untimed">Untimed</option>
   <option value="Other">Other</option>
 </select>
 
+<div id="statusInstructorField" hidden><label for="statusInstructor">Instructor</label><select id="statusInstructor"></select></div>
+<label id="statusCalculatorField" hidden><input type="checkbox" id="statusCalculator"> Calculator borrowed</label>
 <div class="micro-actions">
   <button class="restore micro-btn" id="quickOccupiedBtn">Occupied</button>
   <button class="duck micro-btn" id="quickReservedBtn">Reserved</button>
@@ -365,9 +369,10 @@ input::placeholder {
 </select>
 
 <input id="quickSeat" type="text" placeholder="Seat" maxlength="3">
-<input id="quickStudent" type="text" placeholder="Student" maxlength="10">
+<input id="quickStudent" type="text" placeholder="Student" maxlength="64">
 <input id="quickTest" type="text" placeholder="Instructor" list="quickInstructorLastNames" maxlength="64" autocomplete="off" required>
 <datalist id="quickInstructorLastNames"></datalist>
+<label class="popup-checkbox"><input type="checkbox" id="quickCalculator"> Calculator borrowed</label>
 
 <div class="preset-row">
   <button class="preset-btn" data-hours="0" data-minutes="30">30m</button>
@@ -391,11 +396,21 @@ input::placeholder {
 </div>
 <div id="quickStatus" class="quick-status"></div>
 <div class="footer-note">
-    TC Dash Controller - v2.7.3<br>
+    TC Dash Controller - v3.0.0<br>
     Dashboard alarms duck audio automatically.
 </div>
   </div>
 
+  <style>
+    [hidden] { display: none !important; }
+    .popup-checkbox, #statusCalculatorField { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 8px 0; }
+    input[type="checkbox"] { width: auto; margin: 0; }
+    .mini-seat.selecting { background: #294650; border-color: #6cabb6; }
+    .mini-seat.unavailable { opacity: .3; cursor: not-allowed; }
+    button { user-select: none; }
+  </style>
+  <link rel="stylesheet" href="tooltips.css">
+  <script type="module" src="tooltips.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

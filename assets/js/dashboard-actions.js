@@ -1,8 +1,9 @@
+import { safeUrl } from "./safe-ui.js";
 import {
   ref,
   push,
   set
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+} from "../vendor/firebase-database.js";
 
 const actions = {
   instructor: {
@@ -74,6 +75,7 @@ export function setupDashboardActions(db) {
       const error = form.querySelector("[data-action-error]");
       error.textContent = "";
 
+      if (action.fields.includes("url")) data.url = safeUrl(data.url);
       if (action.required.some(field => !data[field])) {
         error.textContent = "Please complete all required fields.";
         return;

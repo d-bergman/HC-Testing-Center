@@ -1,188 +1,52 @@
-const DUCK_VOLUME = 0.1;
-const FADE_STEPS = 20;
-const FADE_DURATION = 1000;
-
-function setAlarmBadge() {
-  chrome.action.setBadgeText({ text: "!" });
-  chrome.action.setBadgeBackgroundColor({ color: "#dc2626" });
-}
-
-function clearAlarmBadge() {
-  chrome.action.setBadgeText({ text: "" });
-}
-
-function fadeVideoVolume(video, targetVolume) {
-  if (!video.dataset.originalVolume) {
-    video.dataset.originalVolume = video.volume;
-  }
-
-  const startVolume = video.volume;
-  const difference = targetVolume - startVolume;
-  let step = 0;
-
-  if (video.dataset.fadeInterval) {
-    clearInterval(Number(video.dataset.fadeInterval));
-  }
-
-  const interval = setInterval(() => {
-    step++;
-
-    const progress = step / FADE_STEPS;
-    const nextVolume = startVolume + difference * progress;
-
-    video.volume = Math.max(0, Math.min(1, nextVolume));
-
-    if (step >= FADE_STEPS) {
-      video.volume = targetVolume;
-      clearInterval(interval);
-      delete video.dataset.fadeInterval;
-    }
-  }, FADE_DURATION / FADE_STEPS);
-
-  video.dataset.fadeInterval = interval;
-}
-
-async function duckYouTubeTabs() {
-  const tabs = await chrome.tabs.query({
-    url: [
-      "*://*.youtube.com/*",
-      "*://youtube.com/*",
-      "*://*.music.youtube.com/*"
-    ]
-  });
-
+const EXPIRY_MS = 25_000;
+let queue = Promise.resolve();
+const ready = chrome.storage.session.get(["duckSources", "manualDuck"]).then(saved => ({ sources: saved.duckSources || {}, manual: saved.manualDuck === true }));
+async function syncMedia(state) {
+  const active = state.manual || Object.keys(state.sources).length > 0;
+  const tabs = await chrome.tabs.query({ url: ["*://*.youtube.com/*", "*://youtube.com/*"] });
+  let mediaTabs = 0;
   for (const tab of tabs) {
-    if (!tab.id) continue;
-
     try {
-      await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        func: (volume, steps, duration) => {
-          document.querySelectorAll("video").forEach(video => {
-            if (!video.dataset.originalVolume) {
-              video.dataset.originalVolume = video.volume;
-            }
-
-            const startVolume = video.volume;
-            const difference = volume - startVolume;
-            let step = 0;
-
-            if (video.dataset.fadeInterval) {
-              clearInterval(Number(video.dataset.fadeInterval));
-            }
-
-            const interval = setInterval(() => {
-              step++;
-
-              const progress = step / steps;
-              const nextVolume = startVolume + difference * progress;
-
-              video.volume = Math.max(0, Math.min(1, nextVolume));
-
-              if (step >= steps) {
-                video.volume = volume;
-                clearInterval(interval);
-                delete video.dataset.fadeInterval;
-              }
-            }, duration / steps);
-
-            video.dataset.fadeInterval = interval;
-          });
-        },
-        args: [DUCK_VOLUME, FADE_STEPS, FADE_DURATION]
-      });
-    } catch (error) {
-      console.warn("Could not duck tab:", tab.url, error);
-    }
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["media.js"] });
+      await chrome.tabs.sendMessage(tab.id, { action: "setDucking", active, ratio: 0.2 });
+      mediaTabs++;
+    } catch (error) { console.warn("Audio tab could not be updated:", error.message); }
   }
+  await chrome.action.setBadgeText({ text: active ? "!" : "" });
+  await chrome.action.setBadgeBackgroundColor({ color: "#dc2626" });
+  await chrome.storage.session.set({ duckSources: state.sources, manualDuck: state.manual });
+  return { ok: true, active, mediaTabs };
 }
-
-async function restoreYouTubeTabs() {
-  const tabs = await chrome.tabs.query({
-    url: [
-      "*://*.youtube.com/*",
-      "*://youtube.com/*",
-      "*://*.music.youtube.com/*"
-    ]
-  });
-
-  for (const tab of tabs) {
-    if (!tab.id) continue;
-
-    try {
-      await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        func: (steps, duration) => {
-          document.querySelectorAll("video").forEach(video => {
-            const original = video.dataset.originalVolume;
-
-            if (original === undefined) return;
-
-            const targetVolume = Number(original);
-            const startVolume = video.volume;
-            const difference = targetVolume - startVolume;
-            let step = 0;
-
-            if (video.dataset.fadeInterval) {
-              clearInterval(Number(video.dataset.fadeInterval));
-            }
-
-            const interval = setInterval(() => {
-              step++;
-
-              const progress = step / steps;
-              const nextVolume = startVolume + difference * progress;
-
-              video.volume = Math.max(0, Math.min(1, nextVolume));
-
-              if (step >= steps) {
-                video.volume = targetVolume;
-                clearInterval(interval);
-                delete video.dataset.fadeInterval;
-                delete video.dataset.originalVolume;
-              }
-            }, duration / steps);
-
-            video.dataset.fadeInterval = interval;
-          });
-        },
-        args: [FADE_STEPS, FADE_DURATION]
-      });
-    } catch (error) {
-      console.warn("Could not restore tab:", tab.url, error);
-    }
+async function applyMessage(message, sender) {
+  const state = await ready;
+  const now = Date.now();
+  for (const [key, source] of Object.entries(state.sources)) if (source.seenAt + EXPIRY_MS < now) delete state.sources[key];
+  if (sender.tab?.id && message.action === "duck") {
+    const key = sender.tab.id + ":" + String(message.connectionId || "") + ":" + String(message.alarmId || "legacy");
+    state.sources[key] = { tabId: sender.tab.id, connectionId: message.connectionId, seenAt: now };
+  } else if (sender.tab?.id && message.action === "restore") {
+    const key = sender.tab.id + ":" + String(message.connectionId || "") + ":" + String(message.alarmId || "legacy");
+    delete state.sources[key];
+  } else if (message.action === "duck" && !sender.tab) state.manual = true;
+  else if (message.action === "restore" && !sender.tab) state.manual = false;
+  else if (message.action === "releaseSource") {
+    for (const [key, source] of Object.entries(state.sources)) if (source.tabId === sender.tab?.id && source.connectionId === message.connectionId) delete state.sources[key];
   }
+  return syncMedia(state);
 }
-
-chrome.commands.onCommand.addListener(command => {
-  if (command === "open-quick-add") {
-    chrome.windows.create({
-  url: chrome.runtime.getURL("popup.html"),
-  type: "popup",
-  width: 340,
-  height: 620
-});
-  }
-});
-
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  (async () => {
-    if (message.action === "duck") {
-        setAlarmBadge();
-      await duckYouTubeTabs();
-      sendResponse({ ok: true });
-      return;
-    }
-
-    if (message.action === "restore") {
-        clearAlarmBadge();
-      await restoreYouTubeTabs();
-      sendResponse({ ok: true });
-      return;
-    }
-
-    sendResponse({ ok: false });
-  })();
-
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (!["duck", "restore", "releaseSource", "audioStatus"].includes(message.action)) return;
+  queue = queue.then(() => applyMessage(message, sender)).then(respond).catch(error => respond({ ok: false, error: error.message }));
   return true;
+});
+chrome.tabs.onRemoved.addListener(tabId => {
+  queue = queue.then(async () => { const state = await ready; for (const [key, source] of Object.entries(state.sources)) if (source.tabId === tabId) delete state.sources[key]; await syncMedia(state); }).catch(console.warn);
+});
+chrome.tabs.onUpdated.addListener((_, change) => {
+  if (change.status === "complete") queue = queue.then(() => applyMessage({ action: "audioStatus" }, {})).catch(console.warn);
+});
+chrome.alarms.create("refreshDucking", { periodInMinutes: 0.5 });
+chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === "refreshDucking") queue = queue.then(() => applyMessage({ action: "audioStatus" }, {})).catch(console.warn); });
+chrome.commands.onCommand.addListener(command => {
+  if (command === "open-quick-add") chrome.windows.create({ url: chrome.runtime.getURL("popup.html"), type: "popup", width: 540, height: 760 });
 });

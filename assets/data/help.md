@@ -6,6 +6,30 @@ Staff can add timers or sessions from the main form, or directly from an empty s
 
 ## Actions Menu
 
+## Sign-In and Administration
+
+Use **Menu > Feedback** to send a Suggestion, Bug Report, or General Feedback. Enter a subject and description without student information, passwords or sensitive details. Your staff name, dashboard version, page filename and browser are included automatically. **My Submissions** shows only your own feedback, review status and administrator responses, ten per page.
+
+Managers and Developers can review all submissions in **Administration > Feedback**, filter by type or status, search by employee or report text, and send responses. Statuses are New, Reviewing, Planned, Resolved and Not Planned. Original reports remain unchanged; feedback is not public to other staff. This works on Spark without Cloud Functions.
+
+Sign in with your Harper email address or its shortform using the same password. Your login is saved for the browser session. Staff presence follows signed-in pages and reconnects automatically.
+
+Regular staff manage timers, sessions, history and reference content. Elevated staff also manage announcements and can delete history. Managers and Developers can open Administration for employee viewing, Action Log and display settings. Employee account and role changes are temporarily handled in Firebase Console on the Spark release; their in-app controls are disabled. Personal Forgot Password still works. The primary Developer profile remains protected from in-app role changes.
+
+History deletion requires Elevated, Manager or Developer access and a confirmation. Regular staff can view history but cannot delete it. The former shared deletion password is no longer used.
+
+Use your profile button to select a theme. Winter includes frost frames and gentle falling snow; snowfall respects the operating system's reduced-motion setting. Managers can select the shared timer-display theme and configure Untimed instructor last names in Administration's Display tab.
+
+The clock icon shows the current time and date in its tooltip. Live connection status appears beside the dashboard subtitle.
+
+Choose **Auto** to follow Harper's published semester starts, with Winter decorations beginning December 1. Dates use Chicago time and update without reopening the page. The included calendar covers published 2026 and Spring/Summer 2027 dates; later dates use seasonal month boundaries until the table is updated. A manual theme stays selected regardless of the date. Fall includes gently falling leaves.
+
+Administration's **Action Log** includes employee-attributed timer and session actions, shown 10 per page. Use Previous/Next, employee filtering or search to browse older records. The first page updates live; older pages stay stable while you review them. Creation events are recorded separately from edits and controls, not as a count of unique students. No automatic record deletion is enabled.
+
+The **Staff** tab on Metrics ranks recorded timer and session creations, with separate counts and period filters. Ties share a rank. Counts begin with recorded activity and do not reconstruct older untracked staff actions. Edits, controls, clearing and announcements do not add to the score. Announcement changes are not added to the administrator Action Log.
+
+## Quick Add
+
 Use **Actions** beside Menu to add an instructor, resource, guide, or FAQ without leaving the dashboard. Each form uses the same fields as its directory page.
 
 ## Adding a Timer
@@ -72,7 +96,7 @@ Reserved seats show a check-in checkmark in the upper-left corner of their map t
 
 ## Active Sessions
 
-Occupied and reserved seats also appear in **Active Sessions** under Active Timers. This section allows staff to clear a session or apply a seat flag.
+Occupied and reserved seats also appear in **Active Sessions** under Active Timers. Use **Edit** to change details or move a session to another available seat without deleting it. Use the check-in icon on a Reserved tile to mark it Occupied. Untimed sessions show the selected instructor's last name. A seat being assigned by another workstation is temporarily marked Selecting until the assignment is saved, cancelled or expires.
 
 ## Active Count
 
@@ -153,4 +177,4 @@ The TC Dash Controller extension adds workstation audio ducking, Quick Add tools
 
 The extension is optional. The dashboard works normally without it.
 
-[Download TC Dash Controller Extension](assets/downloads/tc-dash-controller-v1.9.0.zip)
+[Download TC Dash Controller Extension](assets/downloads/tc-dash-controller-v3.0.0.zip)

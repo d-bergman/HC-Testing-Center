@@ -1,0 +1,61 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true && (root.child('users').child(auth.uid).child('role').val() == 'Manager' || root.child('users').child(auth.uid).child('role').val() == 'Developer')",
+      "$uid": { ".read": "auth != null && auth.uid == $uid" }
+    },
+    "timers": { ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true" },
+    "seatStatuses": { ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true" },
+    "history": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true",
+      ".indexOn": ["removedAtMs"]
+    },
+    "seatClaims": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true",
+      "$seat": { ".write": "auth != null && !newData.exists() && data.child('ownerUid').val() == auth.uid" }
+    },
+    "presence": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true",
+      "$connection": {
+        ".write": "auth != null && ((!newData.exists() && (!data.exists() || data.child('uid').val() == auth.uid)) || (root.child('users').child(auth.uid).child('active').val() == true && newData.child('uid').val() == auth.uid && (!data.exists() || data.child('uid').val() == auth.uid)))",
+        ".validate": "newData.hasChildren(['uid', 'name', 'connectedAt']) && newData.child('name').isString() && newData.child('name').val().length <= 64"
+      }
+    },
+    "settings": { ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true" },
+    "announcements": { ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true" },
+    "actionLog": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true && (root.child('users').child(auth.uid).child('role').val() == 'Manager' || root.child('users').child(auth.uid).child('role').val() == 'Developer')",
+      ".indexOn": ["atMs"]
+    },
+    "instructors": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true",
+      "$id": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() == true",
+        ".validate": "newData.hasChildren(['id','firstName','lastName','department']) && newData.child('id').val() == $id && newData.child('firstName').isString() && newData.child('firstName').val().length > 0 && newData.child('firstName').val().length <= 64 && newData.child('lastName').isString() && newData.child('lastName').val().length > 0 && newData.child('lastName').val().length <= 64 && newData.child('department').isString() && newData.child('department').val().length > 0 && newData.child('department').val().length <= 128"
+      }
+    },
+    "resources": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true",
+      "$id": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() == true",
+        ".validate": "newData.hasChildren(['id','title','url']) && newData.child('id').val() == $id && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 256 && newData.child('url').isString() && newData.child('url').val().matches(/^https?:\\/\\/.+/)"
+      }
+    },
+    "guides": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true",
+      "$id": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() == true",
+        ".validate": "newData.hasChildren(['id','title','content']) && newData.child('id').val() == $id && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 256 && newData.child('content').isString() && newData.child('content').val().length > 0 && newData.child('content').val().length <= 100000"
+      }
+    },
+    "faqs": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true",
+      "$id": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() == true",
+        ".validate": "newData.hasChildren(['id','question','answer']) && newData.child('id').val() == $id && newData.child('question').isString() && newData.child('question').val().length > 0 && newData.child('question').val().length <= 512 && newData.child('answer').isString() && newData.child('answer').val().length > 0 && newData.child('answer').val().length <= 20000"
+      }
+    }
+  }
+}

@@ -1,22 +1,15 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
   getDatabase,
   ref,
   onValue
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+} from "../vendor/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "RemovedKEY",
-  authDomain: "hc-testing-center.firebaseapp.com",
-  databaseURL: "https://hc-testing-center-default-rtdb.firebaseio.com",
-  projectId: "hc-testing-center",
-  storageBucket: "hc-testing-center.firebasestorage.app",
-  messagingSenderId: "555153286496",
-  appId: "1:555153286496:web:76dddf80bd00af838f2a05"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+import { db } from "./firebase.js";
+import { requireSession } from "./session.js";
+import { escapeHtml as esc, pending, safeMarkdown, safeUrl, snapshotRecords } from "./safe-ui.js";
+import { trackOpen } from "./reference-service.js";
+import "./staff-leaderboard.js";
+await requireSession();
 
 const historyRef = ref(db, "history");
 
@@ -178,9 +171,9 @@ function topThree(counts) {
 function renderMetricCard(label, value, detail = "") {
   return `
     <div class="metric-card">
-      <div class="metric-label">${label}</div>
-      <div class="metric-value">${value}</div>
-      ${detail ? `<div class="metric-detail">${detail}</div>` : ""}
+      <div class="metric-label">${esc(label)}</div>
+      <div class="metric-value">${esc(value)}</div>
+      ${detail ? `<div class="metric-detail">${esc(detail)}</div>` : ""}
     </div>
   `;
 }
@@ -326,7 +319,7 @@ renderSeatHeatmap(labBSeatHeatmap, "B");
 
 onValue(historyRef, snapshot => {
   const data = snapshot.val() || {};
-  historyItems = Object.values(data);
+  historyItems = snapshotRecords(snapshot);
   renderAllMetrics();
 });
 
@@ -400,3 +393,7 @@ function filterBetweenDates(items, startDate, endDate) {
     return itemDate >= startMs && itemDate < endMs;
   });
 }
+
+let metricsDay = new Date().toDateString();
+setInterval(() => { const day = new Date().toDateString(); if (day !== metricsDay) { metricsDay = day; renderAllMetrics(); } }, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) renderAllMetrics(); });

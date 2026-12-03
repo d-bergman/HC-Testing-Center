@@ -1,0 +1,10 @@
+node_modules/
+firebase-users.production.json
+scripts/production-staff.json
+functions/node_modules/
+.local/
+*-debug.log
+firebase-debug.log*
+database-debug.log
+functions/.env*
+!functions/.env.example

@@ -12,6 +12,7 @@
   />
 
   <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/session.css" />
   <link rel="icon" type="image/png" href="assets/img/favicon.png" />
 </head>
 
@@ -70,9 +71,15 @@
     All Time
   </button>
 </li>
+        <li class="nav-item flex-fill"><button id="staffMetricsTab" class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#staffMetricsPane" type="button" role="tab" aria-controls="staffMetricsPane" aria-selected="false">Staff</button></li>
       </ul>
 
       <div class="tab-content">
+        <section class="tab-pane fade" id="staffMetricsPane" role="tabpanel" aria-labelledby="staffMetricsTab">
+          <div class="staff-board-toolbar"><div><h2><i data-lucide="trophy"></i>Staff Leaderboard</h2><span id="staffBoardTotal" class="text-secondary-custom"></span></div><select id="staffBoardPeriod" class="form-select" aria-label="Leaderboard period"><option value="all">All Time</option><option value="month">This Month</option><option value="today">Today</option></select></div>
+          <div id="staffBoard" aria-live="polite"></div>
+          <p id="staffBoardError" role="alert" class="password-error"></p>
+        </section>
         <section class="tab-pane fade show active" id="dayMetricsPane">
           <div id="dayMetricsGrid" class="metrics-grid"></div>
         </section>

@@ -1,3 +1,90 @@
+# Version 3.0.0 - 12/3/26
+
+## Spark Release Preparation
+
+- Final packaging also exposes the public version manifest on the local preview server, while keeping private profile imports and database backups outside public serving and Git.
+- Completed the explicitly approved production cutover setup from a full database backup: added eight approved staff profiles and copied four timers plus 25 sessions into the atomic workspace. Verified legacy records, history and reference collections remain unchanged. Authentication passwords were not changed.
+
+- With explicit interruption approval, published the tested 3.0.0 RTDB rules on December 3 and verified a full match after reloading Firebase Console. Backed up the prior rules; no production timer/account data was changed. Frontend deployment and production data migration remain separate pending steps.
+
+- Final release checks: expanded emulator coverage across all four roles, unauthorized/inactive accounts, legacy-client rejection, and a real migration dry-run/apply/repeat rehearsal with backup verification.
+- Hardened migration preflight to reject invalid records and conflicting creation events; apply now aborts if relevant data changed after its backup. Preserves existing creation metrics and documents a coordinated rollback without restoring stale seats.
+- Fixed delayed alarm audio startup completing after dismissal/deletion; regression checks also cover simultaneous alarm handoff and single-audio ownership across tabs.
+- Disabled context menus and dragging on the Harper header and sign-in logos. This deters casual image saving, not browser inspection or screenshots.
+
+- Added Feedback to the Menu: staff can submit suggestions, bug reports, or general feedback and view their own submissions, status and replies. Automatically includes staff name, app version, page filename and browser only; warns against student or sensitive information.
+- Added a Manager/Developer Feedback inbox in Administration with type/status/search filters, 10-item pagination, review statuses and employee-visible responses. Spark database rules keep submissions private to their author and administrators, protect original report details, and block unauthorized reviews and deletion.
+
+- Added a fixed top-right update notice with no close button and a Refresh Dashboard button. Checks a cache-bypassing release manifest every minute and when returning to a tab or reconnecting. Never reloads automatically or blocks dashboard controls; timer alarms retain priority. Future releases must update version.json and the frontend APP_VERSION together.
+
+- Preserved the entire Functions/Blaze implementation in a separately verified backup before adapting the release for Spark.
+- Kept Firebase email/password authentication, email shortforms, session persistence, roles, themes, timers, sessions, seat claims, reference pages, alarms, pop-out, history, Action Log and Staff metrics without deployed Cloud Functions.
+- Moved atomic seat operations into an authenticated RTDB workspace. Durable pending deliveries retain history and activity writes until acknowledged. Creation events also have a separate ledger so future detailed-log retention need not erase Staff metrics.
+- Disabled in-app employee creation, account enable/disable, role editing, account deletion, admin password replacement and admin reset-email controls. These remain managed through Firebase Console for now. Personal forgot-password remains available.
+- Added tested Spark database rules, a non-destructive seat migration, verified production staff profile mapping, and a separate Blaze restoration guide. No live accounts, rules or data were modified.
+- The testing account always displays TC. Added a sharp full Harper logo to sign-in, a neutral username example, and an update notice that expires December 18, 2026 at midnight Chicago time. Restored loading-animation visibility during startup.
+- Seat claims use connection markers that disappear on disconnect, allowing immediate reclaim without Functions. Fixed startup/alarm backdrop ownership so another modal cannot retain an invisible blocking overlay.
+
+## Accounts and Administration
+
+- History deletion now requires Elevated, Manager or Developer access instead of a shared password. Regular staff retain read-only history access; deletion remains confirmed and logged.
+- Replaced the main header's decorative clock emblem with Harper College's complete official web logo in white. The separate time/date tooltip button remains available.
+- Enlarged the header logo for readability while preserving its aspect ratio.
+- Switched the header to the Harper symbol alone at the department owner's request, keeping the dashboard title beside it.
+- Replaced the enlarged PNG crop with the exact symbol outlines from Harper's official EPS, saved as SVG for crisp rendering at all display scales.
+
+- Added server-paginated Action Log navigation with 10 records per page, Previous/Next controls and filters that search older records beyond the current page. Page one refreshes live; older pages stay stable during review. No automatic log deletion is enabled.
+
+- Replaced the shared password and hardcoded staff picker with Firebase email/password sign-in. Harper email addresses and their shortforms sign in to the same account. Login persists for the current browser session.
+- Added Regular, Elevated, Manager and Developer roles, with the primary Developer protected by Firebase UID. Regular staff retain reference-directory editing; Elevated staff also manage announcements; Managers manage employees and roles within the admin panel.
+- Added employee creation, disable/reactivate, permanent deletion, reset emails, password replacement and an Action Log. Passwords are never included in logs.
+- Added server-enforced permissions, deployment-ready database rules and a fully isolated demo Firebase project for localhost review. No production accounts, data or rules were changed.
+
+## Seating and Timers
+
+- Added shared, expiring seat-selection claims while a map modal is open. Claims renew while in use and release on cancellation or disconnect. Every creation and move rechecks occupancy atomically.
+- Added Edit / Move Session from session rows and map tiles, preserving the original session record and rejecting stale edits.
+- Added Untimed sessions with a configurable instructor list, initially Thoele and Shryock. The chosen last name appears on the seat tile.
+- Replacements now use one confirmation and commit removal, history and the new assignment together. Clear All archives only the confirmed set, preserving subsequently added timers.
+- Concurrent +5 operations now accumulate correctly. Editing details preserves exact remaining seconds unless the duration is explicitly changed.
+- Closing calculations use America/Chicago consistently on server and browser. Paused-time closing protection and intentional +5/Edit extensions remain supported.
+- Fixed cancelled calculator selections carrying into another seat and validated lab/seat combinations against the actual room layout.
+
+## Alarms, Monitor and Extension
+
+- Unified alarms across the dashboard and reference pages. Removed overlapping loops and stale alarms; timers rearm after extension or editing, and deleted/extended timers stop their old alarms.
+- Coordinated audio between browser tabs and added matching duck/restore messages across alarm pages.
+- Fixed pop-out rotation being postponed by routine data updates. Timer completion still shows page 1 for five seconds before resuming normal rotation, and single-page lists skip the hold.
+- Reworked Chrome audio ducking to lower the original volume proportionally, track active alarm sources independently, recover from media changes and service-worker suspension, and restore only when all requesting alarms have stopped.
+- Fixed extension Reserved submissions, dashboard-tab discovery, stale mini-map availability and premature success messages. Rebuilt the downloadable extension from version-matched source.
+
+## Appearance and Reliability
+
+- Added a Cat Face profile icon. Timer-completion dialogs now take visual and keyboard priority above profile settings while preserving unsaved settings and returning focus after dismissal.
+- Fixed simultaneous alarm dismissal racing with realtime updates: acknowledging one timer no longer stops the next alarm. Queued completion dialogs reopen after Bootstrap's hide transition instead of leaving audio running behind a hidden popup.
+
+- Added a Staff tab after All Time metrics: a creation-only leaderboard with medal ranks, score bars, timer/session totals, shared ranks for ties, and All Time/This Month/Today filters in Chicago time. Approved staff can see summary counts without access to the administrator Action Log.
+- Centered the Staff leaderboard with an 820px maximum width and tighter rows rather than stretching scores across the full Metrics page.
+- Styled calculator-borrowed tooltips consistently with other dashboard tooltips. Changed the Winter ornament to crystalline frost and stopped adding announcement save/delete events to the Action Log.
+- Softened Winter frost into a thinner, feathered edge, fading sharp inward-projecting crystals on headers, panels and footers.
+
+- Added Auto theme selection using published Harper semester starts in Chicago time, a December winter override and a documented seasonal fallback after published dates. Manual selections remain fixed. Added seasonal frames and falling leaves for Fall.
+- Seasonal frame edges now tile at a consistent scale rather than stretching across tall panels; corner artwork is enlarged so frost, blossoms and leaves remain recognizable.
+- Expanded the Action Log to include employee-attributed timer/session creation, edits, controls, check-in, flags and clearing. Operational logs commit atomically with their actions and retain stable employee IDs and creation-event markers for future metrics. Added employee filtering.
+
+- Added selectable Default, Winter, Spring, Summer and Fall themes. Winter uses the existing dark layout with a restrained frost border; timer and seat-status colors remain consistent. Managers can set the shared timer-display theme.
+- Added personal appearance/profile-icon preferences. Restored compact timer controls and integrated account controls with the existing header toolbar.
+- Replaced browser-native button title boxes with theme-matched tooltips, including keyboard focus support and viewport-aware positioning.
+- Moved live connection status beside the header subtitle and replaced the visible clock/date with a compact clock icon and time/date tooltip.
+- Standardized header button heights, placed the clock before announcements, and added Menu and Back to Dashboard controls to Administration.
+- Strengthened winter frost along all four panel edges and added gentle randomized snowfall that pauses in hidden tabs and respects reduced-motion preferences. Seat-selection indicators no longer add an extra row to map tiles.
+- Removed redundant Running and Active columns from the main lists, retained Occupied/Reserved for sessions and appended "• Paused" to the Ends line for paused timers. The countdown remains unchanged. Session editing links now read Edit.
+- Escaped saved text, sanitized Markdown and restricted resource links to HTTP/HTTPS. Bundled browser dependencies locally.
+- Awaited database writes, retained unsaved input on failure and added clear error feedback. Presence reconnects correctly, usage counters increment transactionally, Metrics refreshes at date boundaries, and announcement expiry no longer leaks between edits.
+- Added regression coverage for transaction conflicts, concurrent timer extensions, alarm cleanup and database permissions. Transaction validation failures now abort cleanly instead of leaving requests waiting. Administration also retains shared timer alarms.
+
+---
+
 # Version 2.7.3 - 10/16/26
 
 ## Fixes

@@ -1,0 +1,20 @@
+import fs from "node:fs";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { startServer } from "./serve.mjs";
+
+const root = path.resolve(import.meta.dirname, "..");
+process.chdir(root);
+fs.mkdirSync(".local", { recursive: true });
+const runtime = path.join(process.env.LOCALAPPDATA || "", "HC-Testing-Center", "runtime");
+const javaHome = fs.existsSync(runtime) ? fs.readdirSync(runtime).map(name => path.join(runtime, name)).find(dir => fs.existsSync(path.join(dir, "bin", "java.exe"))) : process.env.JAVA_HOME;
+const cli = path.join(process.env.APPDATA, "npm", "node_modules", "firebase-tools", "lib", "bin", "firebase.js");
+const args = [cli, "emulators:start", "--only", "auth,database", "--project", "demo-hc-testing-center", "--config", "firebase.json", "--export-on-exit", ".local/emulator-data"];
+if (fs.existsSync(".local/emulator-data/firebase-export-metadata.json")) args.push("--import", ".local/emulator-data");
+const env = { ...process.env, PATH: `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH}`, ...(javaHome && { JAVA_HOME: javaHome }) };
+if (javaHome) env.PATH = `${path.join(javaHome, "bin")}${path.delimiter}${env.PATH}`;
+delete env.GOOGLE_APPLICATION_CREDENTIALS;
+const emulator = spawn(process.execPath, args, { cwd: root, env, stdio: "inherit", windowsHide: true });
+const server = startServer(Number(process.env.PORT || 8765));
+emulator.on("exit", code => { if (code) console.error("Local emulator exited:", code); });
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => { server.close(); emulator.kill("SIGINT"); });

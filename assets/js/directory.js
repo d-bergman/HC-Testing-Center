@@ -1,4 +1,3 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
   getDatabase,
   ref,
@@ -7,20 +6,13 @@ import {
   update,
   remove,
   onValue
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+} from "../vendor/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "RemovedKEY",
-  authDomain: "hc-testing-center.firebaseapp.com",
-  databaseURL: "https://hc-testing-center-default-rtdb.firebaseio.com",
-  projectId: "hc-testing-center",
-  storageBucket: "hc-testing-center.firebasestorage.app",
-  messagingSenderId: "555153286496",
-  appId: "1:555153286496:web:76dddf80bd00af838f2a05"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+import { db } from "./firebase.js";
+import { requireSession } from "./session.js";
+import { escapeHtml as esc, pending, safeMarkdown, safeUrl, snapshotRecords } from "./safe-ui.js";
+import { trackOpen } from "./reference-service.js";
+await requireSession();
 
 const instructorsRef = ref(db, "instructors");
 
@@ -113,7 +105,7 @@ function renderInstructors() {
       <div class="resource-main">
         <div class="resource-title-row">
           <div class="resource-title">
-            ${getInstructorName(instructor)}
+            ${esc(getInstructorName(instructor))}
           </div>
 
           ${
@@ -130,19 +122,19 @@ function renderInstructors() {
         </div>
 
         <div class="resource-meta">
-          ${instructor.department || "No department"}${instructor.code ? ` • ${instructor.code}` : ""}
+          ${esc(instructor.department || "No department")}${instructor.code ? ` • ${esc(instructor.code)}` : ""}
         </div>
 
         <div class="resource-description">
-          <strong>Extension:</strong> ${instructor.extension || "-"}
+          <strong>Extension:</strong> ${esc(instructor.extension || "-")}
           ${
             instructor.alternatePhone
-              ? `<br><strong>Alternate Phone:</strong> ${instructor.alternatePhone}`
+              ? `<br><strong>Alternate Phone:</strong> ${esc(instructor.alternatePhone)}`
               : ""
           }
           ${
             instructor.updatedAt
-              ? `<br><span class="resource-meta">Last edited ${instructor.updatedAt}</span>`
+              ? `<br><span class="resource-meta">Last edited ${esc(instructor.updatedAt)}</span>`
               : ""
           }
         </div>
@@ -198,10 +190,10 @@ function updateDepartmentFilter() {
     departmentFilter.appendChild(option);
   });
 
-  departmentFilter.value = currentValue;
+  departmentFilter.value = departments.includes(currentValue) ? currentValue : "";
 }
 
-function addInstructor() {
+async function addInstructor() {
   const firstName = firstNameInput.value.trim();
   const lastName = lastNameInput.value.trim();
   const department = departmentInput.value.trim();
@@ -232,7 +224,7 @@ function addInstructor() {
     createdAtMs: Date.now()
   };
 
-  set(newInstructorRef, instructor);
+  await set(newInstructorRef, instructor);
 
   firstNameInput.value = "";
   lastNameInput.value = "";
@@ -242,16 +234,16 @@ function addInstructor() {
   alternatePhoneInput.value = "";
 }
 
-window.toggleInstructorPin = function(id) {
+window.toggleInstructorPin = async function(id) {
   const instructor = instructors.find(item => item.id === id);
   if (!instructor) return;
 
-  update(ref(db, `instructors/${id}`), {
+  await update(ref(db, `instructors/${id}`), {
     pinned: !instructor.pinned
   });
 };
 
-window.openEditInstructorModal = function(id) {
+window.openEditInstructorModal = async function(id) {
   const instructor = instructors.find(item => item.id === id);
   if (!instructor) return;
 
@@ -268,7 +260,7 @@ window.openEditInstructorModal = function(id) {
   editInstructorModal.show();
 };
 
-saveEditInstructorBtn.addEventListener("click", () => {
+saveEditInstructorBtn.addEventListener("click", async () => {
   const instructor = instructors.find(item => item.id === editingInstructorId);
   if (!instructor) return;
 
@@ -287,7 +279,7 @@ saveEditInstructorBtn.addEventListener("click", () => {
     return;
   }
 
-  update(ref(db, `instructors/${editingInstructorId}`), {
+  await update(ref(db, `instructors/${editingInstructorId}`), {
     firstName,
     lastName,
     department,
@@ -302,35 +294,35 @@ saveEditInstructorBtn.addEventListener("click", () => {
   editingInstructorId = null;
 });
 
-window.openDeleteInstructorModal = function(id) {
+window.openDeleteInstructorModal = async function(id) {
   const instructor = instructors.find(item => item.id === id);
   if (!instructor) return;
 
   deletingInstructorId = id;
 
   deleteInstructorMessage.textContent =
-    `Delete instructor "${getInstructorName(instructor)}"?`;
+    `Delete instructor "${esc(getInstructorName(instructor))}"?`;
 
   deleteInstructorModal.show();
 };
 
-confirmDeleteInstructorBtn.addEventListener("click", () => {
+confirmDeleteInstructorBtn.addEventListener("click", async () => {
   if (!deletingInstructorId) return;
 
-  remove(ref(db, `instructors/${deletingInstructorId}`));
+  await remove(ref(db, `instructors/${deletingInstructorId}`));
 
   deleteInstructorModal.hide();
   deletingInstructorId = null;
 });
 
-addInstructorBtn.addEventListener("click", addInstructor);
+addInstructorBtn.addEventListener("click", event => pending(event.currentTarget, addInstructor, instructorError));
 instructorSearchInput.addEventListener("input", renderInstructors);
 departmentFilter.addEventListener("change", renderInstructors);
 
 onValue(instructorsRef, snapshot => {
   const data = snapshot.val() || {};
 
-  instructors = Object.values(data).sort((a, b) => {
+  instructors = snapshotRecords(snapshot).sort((a, b) => {
     if ((a.pinned || false) !== (b.pinned || false)) {
       return (b.pinned || false) - (a.pinned || false);
     }

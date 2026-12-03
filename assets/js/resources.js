@@ -1,4 +1,3 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
   getDatabase,
   ref,
@@ -7,22 +6,13 @@ import {
   update,
   remove,
   onValue
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+} from "../vendor/firebase-database.js";
 
-// Firebase configuration
-const firebaseConfig = {
-  apiKey: "RemovedKEY",
-  authDomain: "hc-testing-center.firebaseapp.com",
-  databaseURL: "https://hc-testing-center-default-rtdb.firebaseio.com",
-  projectId: "hc-testing-center",
-  storageBucket: "hc-testing-center.firebasestorage.app",
-  messagingSenderId: "555153286496",
-  appId: "1:555153286496:web:76dddf80bd00af838f2a05"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+import { db } from "./firebase.js";
+import { requireSession } from "./session.js";
+import { escapeHtml as esc, pending, safeMarkdown, safeUrl, snapshotRecords } from "./safe-ui.js";
+import { trackOpen } from "./reference-service.js";
+await requireSession();
 
 // Firebase Refs
 const resourcesRef = ref(db, "resources");
@@ -120,12 +110,12 @@ item.innerHTML = `
     <div class="resource-title-row">
   <a
     class="resource-title-link"
-    href="${resource.url}"
+    href="${esc(safeUrl(resource.url))}"
     target="_blank"
     rel="noopener noreferrer"
     onclick="trackResourceOpen('${resource.id}')"
   >
-    ${resource.title}
+    ${esc(resource.title)}
   </a>
 
   ${
@@ -143,22 +133,22 @@ item.innerHTML = `
 </div>
 
     <div class="resource-meta">
-      ${resource.category || "Uncategorized"} • ${resource.createdAt || "-"} • Opened ${resource.openCount || 0} times
+      ${esc(resource.category || "Uncategorized")} • ${esc(resource.createdAt || "-")} • Opened ${resource.openCount || 0} times
     </div>
 
     ${
       resource.description
-        ? `<div class="resource-description">${resource.description}</div>`
+        ? `<div class="resource-description">${esc(resource.description)}</div>`
         : ""
     }
 
-    <!-- <div class="resource-url">${resource.url}</div> -->
+    <!-- <div class="resource-url">${esc(safeUrl(resource.url))}</div> -->
   </div>
 
   <div class="resource-actions">
     <a
       class="btn btn-primary-custom resource-open-btn"
-      href="${resource.url}"
+      href="${esc(safeUrl(resource.url))}"
       target="_blank"
       rel="noopener noreferrer"
       onclick="trackResourceOpen('${resource.id}')"
@@ -218,13 +208,13 @@ function updateCategoryFilter() {
     resourceCategoryFilter.appendChild(option);
   });
 
-  resourceCategoryFilter.value = currentValue;
+  resourceCategoryFilter.value = categories.includes(currentValue) ? currentValue : "";
 }
 
 // Add new resource to Firebase
-function addResource() {
+async function addResource() {
   const title = resourceTitleInput.value.trim();
-  const url = resourceUrlInput.value.trim();
+  const url = safeUrl(resourceUrlInput.value.trim());
   const category = resourceCategoryInput.value.trim();
   const description = resourceDescriptionInput.value.trim();
 
@@ -247,7 +237,7 @@ function addResource() {
     createdAtMs: Date.now()
   };
 
-  set(newResourceRef, resource);
+  await set(newResourceRef, resource);
 
   resourceTitleInput.value = "";
   resourceUrlInput.value = "";
@@ -255,7 +245,7 @@ function addResource() {
   resourceDescriptionInput.value = "";
 }
 
-addResourceBtn.addEventListener("click", addResource);
+addResourceBtn.addEventListener("click", event => pending(event.currentTarget, addResource, resourceError));
 
 // Re-render resources when search input or category filter changes
 resourceSearchInput.addEventListener("input", renderResources);
@@ -264,7 +254,7 @@ resourceCategoryFilter.addEventListener("change", renderResources);
 onValue(resourcesRef, snapshot => {
   const data = snapshot.val() || {};
 
-  resources = Object.values(data).sort((a, b) => {
+  resources = snapshotRecords(snapshot).sort((a, b) => {
   if ((a.pinned || false) !== (b.pinned || false)) {
     return (b.pinned || false) - (a.pinned || false);
   }
@@ -277,16 +267,16 @@ onValue(resourcesRef, snapshot => {
 });
 
 // Toggle pin/unpin resource
-window.toggleResourcePin = function(id) {
+window.toggleResourcePin = async function(id) {
   const resource = resources.find(r => r.id === id);
   if (!resource) return;
 
-  update(ref(db, `resources/${id}`), {
+  await update(ref(db, `resources/${id}`), {
     pinned: !resource.pinned
   });
 };
 
-window.openEditResourceModal = function(id) {
+window.openEditResourceModal = async function(id) {
   const resource = resources.find(r => r.id === id);
   if (!resource) return;
 
@@ -301,12 +291,12 @@ window.openEditResourceModal = function(id) {
   editResourceModal.show();
 };
 
-saveEditResourceBtn.addEventListener("click", () => {
+saveEditResourceBtn.addEventListener("click", async () => {
   const resource = resources.find(r => r.id === editingResourceId);
   if (!resource) return;
 
   const title = editResourceTitleInput.value.trim();
-  const url = editResourceUrlInput.value.trim();
+  const url = safeUrl(editResourceUrlInput.value.trim());
   const category = editResourceCategoryInput.value.trim();
   const description = editResourceDescriptionInput.value.trim();
 
@@ -317,7 +307,7 @@ saveEditResourceBtn.addEventListener("click", () => {
     return;
   }
 
-  update(ref(db, `resources/${editingResourceId}`), {
+  await update(ref(db, `resources/${editingResourceId}`), {
     title,
     url,
     category,
@@ -331,33 +321,29 @@ saveEditResourceBtn.addEventListener("click", () => {
 });
 
 // Track resource opens by updating open count and last opened timestamp in Firebase
-window.trackResourceOpen = function(id) {
+window.trackResourceOpen = async function(id) {
   const resource = resources.find(r => r.id === id);
   if (!resource) return;
 
-  update(ref(db, `resources/${id}`), {
-    openCount: (resource.openCount || 0) + 1,
-    lastOpenedAt: new Date().toLocaleString(),
-    lastOpenedAtMs: Date.now()
-  });
+  await trackOpen(db, "resources", id);
 };
 
-window.openDeleteResourceModal = function(id) {
+window.openDeleteResourceModal = async function(id) {
   const resource = resources.find(r => r.id === id);
   if (!resource) return;
 
   deletingResourceId = id;
 
   deleteResourceMessage.textContent =
-    `Delete resource "${resource.title}"?`;
+    `Delete resource "${esc(resource.title)}"?`;
 
   deleteResourceModal.show();
 };
 
-confirmDeleteResourceBtn.addEventListener("click", () => {
+confirmDeleteResourceBtn.addEventListener("click", async () => {
   if (!deletingResourceId) return;
 
-  remove(ref(db, `resources/${deletingResourceId}`));
+  await remove(ref(db, `resources/${deletingResourceId}`));
 
   deleteResourceModal.hide();
   deletingResourceId = null;

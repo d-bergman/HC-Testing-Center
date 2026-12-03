@@ -1,0 +1,3 @@
+.dashboard-tooltip { position: fixed; z-index: 6000; max-width: min(280px, calc(100vw - 16px)); padding: 7px 10px; border: 1px solid #677d96; border-radius: 6px; background: #152237; color: #edf4ff; box-shadow: 0 4px 15px #0006; font: 500 12px/1.4 Arial, Helvetica, sans-serif; letter-spacing: 0; text-align: center; pointer-events: none; overflow-wrap: anywhere; }
+.dashboard-tooltip[hidden] { display: none !important; }
+html[data-theme="winter"] .dashboard-tooltip { background: #15202f; border-color: #9db8d0; color: #eff8ff; box-shadow: inset 0 1px 0 #d5eafa22, 0 4px 15px #0007; }

@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Testing Center Dash Controller",
-  "version": "2.7.3",
+  "version": "3.0.0",
   "description": "Ducks YouTube audio for Testing Center timer alarms and provides quick add functionality.",
-  "permissions": ["tabs", "scripting"],
+  "permissions": ["tabs", "scripting", "storage", "alarms"],
   "host_permissions": [
     "*://*.youtube.com/*",
     "*://youtube.com/*",
@@ -25,8 +25,8 @@
       "matches": [
         "http://127.0.0.1:*/*",
         "http://localhost:*/*",
-        "https://*.github.io/*",
-        "file:///*"
+        "https://d-bergman.github.io/HC-Testing-Center/*",
+        "https://hc-testing-center.web.app/*"
       ],
       "js": ["content.js"]
     }

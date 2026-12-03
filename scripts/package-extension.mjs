@@ -1,0 +1,16 @@
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { LAB_SEATS } from "../assets/js/seat-layout.mjs";
+const root = path.resolve(import.meta.dirname, "..");
+const source = path.join(root, "testing-center-ducker");
+const version = fs.readFileSync(path.join(root, "assets/data/version.txt"), "utf8").trim();
+const manifest = JSON.parse(fs.readFileSync(path.join(source, "manifest.json"), "utf8"));
+if (manifest.version !== version) throw new Error("Extension and dashboard versions must match before packaging.");
+fs.writeFileSync(path.join(source, "seat-layout.json"), JSON.stringify(LAB_SEATS, null, 2) + "\n");
+fs.copyFileSync(path.join(root, "assets/js/tooltips.js"), path.join(source, "tooltips.js"));
+fs.copyFileSync(path.join(root, "assets/css/tooltips.css"), path.join(source, "tooltips.css"));
+const destination = path.join(root, "assets/downloads", `tc-dash-controller-v${version}.zip`);
+const quote = value => "'" + value.replaceAll("'", "''") + "'";
+execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `Compress-Archive -LiteralPath ${quote(source)} -DestinationPath ${quote(destination)} -Force`], { windowsHide: true });
+console.log(destination);

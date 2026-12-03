@@ -1,4 +1,3 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
   getDatabase,
   ref,
@@ -7,20 +6,13 @@ import {
   update,
   remove,
   onValue
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+} from "../vendor/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "RemovedKEY",
-  authDomain: "hc-testing-center.firebaseapp.com",
-  databaseURL: "https://hc-testing-center-default-rtdb.firebaseio.com",
-  projectId: "hc-testing-center",
-  storageBucket: "hc-testing-center.firebasestorage.app",
-  messagingSenderId: "555153286496",
-  appId: "1:555153286496:web:76dddf80bd00af838f2a05"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+import { db } from "./firebase.js";
+import { requireSession } from "./session.js";
+import { escapeHtml as esc, pending, safeMarkdown, safeUrl, snapshotRecords } from "./safe-ui.js";
+import { trackOpen } from "./reference-service.js";
+await requireSession();
 
 const faqsRef = ref(db, "faqs");
 
@@ -58,14 +50,14 @@ let faqs = [];
 let editingFaqId = null;
 let deletingFaqId = null;
 
-window.openFaqModal = function(id) {
+window.openFaqModal = async function(id) {
   const faq = faqs.find(item => item.id === id);
   if (!faq) return;
 
   viewFaqTitle.textContent = faq.question || "FAQ";
 
   viewFaqMeta.textContent =
-    `${faq.category || "Uncategorized"} • Created ${faq.createdAt || "-"}`;
+    `${esc(faq.category || "Uncategorized")} • Created ${esc(faq.createdAt || "-")}`;
 
   viewFaqAnswer.textContent = faq.answer || "";
 
@@ -136,7 +128,7 @@ function renderFaqs() {
   class="guide-title-button"
   onclick="openFaqModal('${faq.id}')"
 >
-  ${faq.question}
+  ${esc(faq.question)}
 </button>
 
           ${
@@ -153,17 +145,17 @@ function renderFaqs() {
         </div>
 
         <div class="resource-meta">
-          ${faq.category || "Uncategorized"} • Created ${faq.createdAt || "-"}
+          ${esc(faq.category || "Uncategorized")} • Created ${esc(faq.createdAt || "-")}
         </div>
 
         ${
           faq.updatedAt
-            ? `<div class="resource-meta">Last edited ${faq.updatedAt}</div>`
+            ? `<div class="resource-meta">Last edited ${esc(faq.updatedAt)}</div>`
             : ""
         }
 
         <div class="resource-description">
-          ${getFaqSummary(faq.answer)}
+          ${esc(getFaqSummary(faq.answer))}
         </div>
       </div>
 
@@ -217,10 +209,10 @@ function updateFaqCategoryFilter() {
     faqCategoryFilter.appendChild(option);
   });
 
-  faqCategoryFilter.value = currentValue;
+  faqCategoryFilter.value = categories.includes(currentValue) ? currentValue : "";
 }
 
-function addFaq() {
+async function addFaq() {
   const question = faqQuestionInput.value.trim();
   const category = faqCategoryInput.value.trim();
   const answer = faqAnswerInput.value.trim();
@@ -244,23 +236,23 @@ function addFaq() {
     createdAtMs: Date.now()
   };
 
-  set(newFaqRef, faq);
+  await set(newFaqRef, faq);
 
   faqQuestionInput.value = "";
   faqCategoryInput.value = "";
   faqAnswerInput.value = "";
 }
 
-window.toggleFaqPin = function(id) {
+window.toggleFaqPin = async function(id) {
   const faq = faqs.find(item => item.id === id);
   if (!faq) return;
 
-  update(ref(db, `faqs/${id}`), {
+  await update(ref(db, `faqs/${id}`), {
     pinned: !faq.pinned
   });
 };
 
-window.openEditFaqModal = function(id) {
+window.openEditFaqModal = async function(id) {
   const faq = faqs.find(item => item.id === id);
   if (!faq) return;
 
@@ -274,7 +266,7 @@ window.openEditFaqModal = function(id) {
   editFaqModal.show();
 };
 
-saveEditFaqBtn.addEventListener("click", () => {
+saveEditFaqBtn.addEventListener("click", async () => {
   const faq = faqs.find(item => item.id === editingFaqId);
   if (!faq) return;
 
@@ -289,7 +281,7 @@ saveEditFaqBtn.addEventListener("click", () => {
     return;
   }
 
-  update(ref(db, `faqs/${editingFaqId}`), {
+  await update(ref(db, `faqs/${editingFaqId}`), {
     question,
     category,
     answer,
@@ -301,35 +293,35 @@ saveEditFaqBtn.addEventListener("click", () => {
   editingFaqId = null;
 });
 
-window.openDeleteFaqModal = function(id) {
+window.openDeleteFaqModal = async function(id) {
   const faq = faqs.find(item => item.id === id);
   if (!faq) return;
 
   deletingFaqId = id;
 
   deleteFaqMessage.textContent =
-    `Delete FAQ "${faq.question}"?`;
+    `Delete FAQ "${esc(faq.question)}"?`;
 
   deleteFaqModal.show();
 };
 
-confirmDeleteFaqBtn.addEventListener("click", () => {
+confirmDeleteFaqBtn.addEventListener("click", async () => {
   if (!deletingFaqId) return;
 
-  remove(ref(db, `faqs/${deletingFaqId}`));
+  await remove(ref(db, `faqs/${deletingFaqId}`));
 
   deleteFaqModal.hide();
   deletingFaqId = null;
 });
 
-addFaqBtn.addEventListener("click", addFaq);
+addFaqBtn.addEventListener("click", event => pending(event.currentTarget, addFaq, faqError));
 faqSearchInput.addEventListener("input", renderFaqs);
 faqCategoryFilter.addEventListener("change", renderFaqs);
 
 onValue(faqsRef, snapshot => {
   const data = snapshot.val() || {};
 
-  faqs = Object.values(data).sort((a, b) => {
+  faqs = snapshotRecords(snapshot).sort((a, b) => {
     if ((a.pinned || false) !== (b.pinned || false)) {
       return (b.pinned || false) - (a.pinned || false);
     }

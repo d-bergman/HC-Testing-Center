@@ -1,278 +1,95 @@
+let latestSeatMapData = null, miniMapLab = "C", layouts = null, loading = false;
+const $ = id => document.getElementById(id);
+function showQuickStatus(message, type = "") { $("quickStatus").textContent = message; $("quickStatus").className = "quick-status " + type; }
 async function getDashboardTab() {
-  const tabs = await chrome.tabs.query({
-    url: [
-      "http://127.0.0.1:5500/index.html",
-      "http://localhost:5500/index.html",
-      "https://*.github.io/HC-Testing-Center/*"
-    ]
-  });
-
-  return tabs[0] || null;
+  const tabs = await chrome.tabs.query({ url: ["http://127.0.0.1/*", "http://localhost/*", "https://d-bergman.github.io/HC-Testing-Center/*", "https://hc-testing-center.web.app/*"] });
+  tabs.sort((a, b) => Number(b.active) - Number(a.active) || (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  for (const tab of tabs) {
+    const url = new URL(tab.url);
+    if (!(url.pathname.endsWith("/index.html") || url.pathname.endsWith("/HC-Testing-Center/") || url.pathname === "/")) continue;
+    try { const result = await chrome.tabs.sendMessage(tab.id, { action: "isDashboard" }); if (result?.ok) return tab; } catch {}
+  }
+  return null;
 }
-
-document.getElementById("duckBtn").addEventListener("click", () => {
-  chrome.runtime.sendMessage({ action: "duck" });
-});
-
-document.getElementById("restoreBtn").addEventListener("click", () => {
-  chrome.runtime.sendMessage({ action: "restore" });
-});
-
-document.querySelectorAll(".preset-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.getElementById("quickHours").value = btn.dataset.hours;
-    document.getElementById("quickMinutes").value = btn.dataset.minutes;
-  });
-});
-
-function showQuickStatus(message, type = "") {
-  const status = document.getElementById("quickStatus");
-
-  status.textContent = message;
-  status.className = `quick-status ${type}`;
-}
-
-let miniMapLab = "C";
-let latestSeatMapData = null;
-
-const labCSeats = [
-  "", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8",
-  "", "C16", "C15", "C14", "C13", "C12", "C11", "C10", "C9",
-  "", "C17", "C18", "C19", "C20", "C21", "C22", "C23", "C24",
-  "", "C32", "C31", "C30", "C29", "C28", "C27", "C26", "C25",
-  "", "", "C33", "C34", "C35", "C36", "C37", "C38", "C39",
-  "C48", "C47", "C46", "C45", "C44", "C43", "C42", "C41", "C40"
-];
-
-const labBSeats = [
-  "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10",
-  "", "", "", "B17", "B16", "B15", "B14", "B13", "B12", "B11",
-  "", "", "", "B18", "B19", "B20", "B21", "B22", "B23", "B24",
-  "", "", "", "B31", "B30", "B29", "B28", "B27", "B26", "B25"
-];
-
-function getMiniSeatClass(seatId) {
-  if (!latestSeatMapData) return "empty";
-
-  const timer = latestSeatMapData.timers.find(t => t.seat === seatId);
-  const seatStatus = latestSeatMapData.seatStatuses.find(s => s.seat === seatId);
-
+function miniClass(seat) {
+  if (!latestSeatMapData) return "unavailable";
+  const timer = latestSeatMapData.timers.find(item => item.seat === seat);
   if (timer) {
-    let remaining = timer.paused
-      ? timer.pausedRemaining || 0
-      : Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
-    if (Number.isFinite(timer.closingDeadlineMs)) {
-      remaining = Math.min(
-        remaining,
-        Math.max(0, Math.floor((timer.closingDeadlineMs - Date.now()) / 1000))
-      );
-    }
-
-    if (remaining <= 300) return "danger";
-    if (remaining <= 900) return "warning";
-    return "timer";
+    let remaining = timer.paused ? timer.pausedRemaining || 0 : Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
+    if (Number.isFinite(timer.closingDeadlineMs)) remaining = Math.min(remaining, Math.max(0, Math.ceil((timer.closingDeadlineMs - Date.now()) / 1000)));
+    return remaining <= 300 ? "danger" : remaining <= 900 ? "warning" : "timer";
   }
-
-  if (seatStatus) {
-    return seatStatus.status === "Reserved" ? "reserved" : "occupied";
-  }
-
+  const session = latestSeatMapData.seatStatuses.find(item => item.seat === seat);
+  if (session) return session.status === "Reserved" ? "reserved" : "occupied";
+  if (latestSeatMapData.seatClaims?.[seat]?.expiresAtMs > Date.now()) return "selecting";
   return "empty";
 }
-
 function renderMiniMap() {
-  const miniMap = document.getElementById("miniMap");
-  const seats = miniMapLab === "C" ? labCSeats : labBSeats;
-  const instructorList = document.getElementById("quickInstructorLastNames");
-
-  instructorList.replaceChildren(...(latestSeatMapData?.instructorLastNames || []).map(name => {
-    const option = document.createElement("option");
-    option.value = name;
-    return option;
+  if (!layouts) return;
+  const map = $("miniMap");
+  map.className = "mini-map lab-" + miniMapLab.toLowerCase();
+  map.replaceChildren(...layouts[miniMapLab].map(seat => {
+    const button = document.createElement("button");
+    button.type = "button";
+    if (!seat) { button.className = "mini-seat blank"; button.disabled = true; return button; }
+    const state = miniClass(seat);
+    button.className = "mini-seat " + state;
+    button.textContent = seat;
+    button.disabled = state !== "empty";
+    button.title = state === "unavailable" ? "Connect to a signed-in dashboard" : state === "empty" ? "Select " + seat : seat + " is unavailable";
+    if (!button.disabled) button.addEventListener("click", () => { $("quickLab").value = seat[0]; $("quickSeat").value = seat; $("statusLab").value = seat[0]; $("statusSeat").value = seat; });
+    return button;
   }));
-
-  miniMap.className = `mini-map lab-${miniMapLab.toLowerCase()}`;
-  miniMap.innerHTML = "";
-
-  seats.forEach(seatId => {
-    const btn = document.createElement("button");
-
-    if (!seatId) {
-      btn.className = "mini-seat blank";
-      miniMap.appendChild(btn);
-      return;
-    }
-
-    const seatClass = getMiniSeatClass(seatId);
-
-    btn.className = `mini-seat ${seatClass}`;
-    btn.textContent = seatId;
-
-    if (seatClass !== "empty") {
-      btn.disabled = true;
-      btn.title = `${seatId} is already in use`;
-      miniMap.appendChild(btn);
-      return;
-    }
-
-    btn.addEventListener("click", () => {
-      document.getElementById("quickLab").value = seatId.startsWith("B") ? "B" : "C";
-      document.getElementById("quickSeat").value = seatId;
-    });
-
-    miniMap.appendChild(btn);
-  });
 }
-
+function refreshInstructors() {
+  $("quickInstructorLastNames").replaceChildren(...(latestSeatMapData?.instructorLastNames || []).map(name => { const option = document.createElement("option"); option.value = name; return option; }));
+  const selected = $("statusInstructor").value;
+  $("statusInstructor").replaceChildren(new Option("Select instructor", ""), ...(latestSeatMapData?.untimedInstructors || ["Thoele", "Shryock"]).map(name => new Option(name, name)));
+  $("statusInstructor").value = selected;
+}
 async function loadMiniMap() {
-  const dashboardTab = await getDashboardTab();
-
-  if (!dashboardTab) {
-    renderMiniMap();
-    return;
-  }
-
-  chrome.tabs.sendMessage(
-  dashboardTab.id,
-  { action: "requestSeatMap" },
-  response => {
-    if (chrome.runtime.lastError) {
-      latestSeatMapData = null;
-      renderMiniMap();
-      return;
-    }
-
-    if (response?.ok) {
-      latestSeatMapData = response.data;
-    }
-
-    renderMiniMap();
-  }
-);
+  if (loading) return;
+  loading = true;
+  try {
+    const tab = await getDashboardTab();
+    if (!tab) { latestSeatMapData = null; renderMiniMap(); return; }
+    const response = await chrome.tabs.sendMessage(tab.id, { action: "requestSeatMap" });
+    latestSeatMapData = response?.ok ? response.data : null;
+    renderMiniMap(); refreshInstructors();
+  } catch { latestSeatMapData = null; renderMiniMap(); }
+  finally { loading = false; }
 }
-
-document.querySelectorAll(".mini-map-tab").forEach(btn => {
-  btn.addEventListener("click", () => {
-    miniMapLab = btn.dataset.lab;
-
-    document.querySelectorAll(".mini-map-tab").forEach(tab => {
-      tab.classList.remove("active");
-    });
-
-    btn.classList.add("active");
-    renderMiniMap();
-  });
-});
-
-loadMiniMap();
-setInterval(loadMiniMap, 1000);
-
-document.getElementById("quickAddBtn").addEventListener("click", async () => {
-  const data = {
-    lab: document.getElementById("quickLab").value,
-    seat: document.getElementById("quickSeat").value.trim(),
-    student: document.getElementById("quickStudent").value.trim(),
-    test: document.getElementById("quickTest").value.trim(),
-    hours: document.getElementById("quickHours").value,
-    minutes: document.getElementById("quickMinutes").value
-  };
-
-  if (!data.test) {
-    showQuickStatus("Instructor is required.", "error");
-    document.getElementById("quickTest").focus();
-    return;
-  }
-
-  const dashboardTab = await getDashboardTab();
-
-if (!dashboardTab) {
-  showQuickStatus("Dashboard tab not found.", "error");
-  return;
+async function send(action, data, button) {
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const tab = await getDashboardTab();
+    if (!tab) throw new Error("Open and sign in to the main dashboard first.");
+    const response = await chrome.tabs.sendMessage(tab.id, { action, data });
+    if (!response?.ok) throw new Error(response?.error || "The change could not be confirmed.");
+    showQuickStatus("Saved to dashboard.", "success");
+    await loadMiniMap();
+    await chrome.tabs.update(tab.id, { active: true });
+    await chrome.windows.update(tab.windowId, { focused: true });
+  } catch (error) { showQuickStatus(error.message, "error"); }
+  finally { button.disabled = false; }
 }
-
-    chrome.tabs.sendMessage(
-  dashboardTab.id,
-  {
-    action: "quickAddTimer",
-    data
-  },
-  response => {
-    if (chrome.runtime.lastError || !response?.ok) {
-      showQuickStatus("Could not send timer.", "error");
-      return;
-    }
-
-    showQuickStatus("Timer sent to dashboard.", "success");
-  }
-);
-
-await chrome.tabs.update(dashboardTab.id, { active: true });
-await chrome.windows.update(dashboardTab.windowId, { focused: true });
-  setTimeout(() => {
-  window.close();
-}, 600);
+$("quickAddBtn").addEventListener("click", event => {
+  const data = { lab: $("quickLab").value, seat: $("quickSeat").value.trim(), student: $("quickStudent").value.trim(), test: $("quickTest").value.trim(), hours: $("quickHours").value, minutes: $("quickMinutes").value, calculatorBorrowed: $("quickCalculator").checked };
+  if (!data.seat || !data.student || !data.test) { showQuickStatus("Seat, student, and instructor are required.", "error"); return; }
+  send("quickAddTimer", data, event.currentTarget);
 });
-
-async function sendQuickSeatStatus(status) {
-  const dashboardTab = await getDashboardTab();
-
-  if (!dashboardTab) {
-    showQuickStatus("Dashboard tab not found.", "error");
-    return;
-  }
-
-  const data = {
-    lab: document.getElementById("statusLab").value,
-    seat: document.getElementById("statusSeat").value.trim(),
-    student: "",
-    testType: document.getElementById("statusType").value,
-    status
-  };
-
-  chrome.tabs.sendMessage(
-    dashboardTab.id,
-    {
-      action: "quickAddSeatStatus",
-      data
-    },
-    response => {
-      if (chrome.runtime.lastError || !response?.ok) {
-        showQuickStatus("Could not send seat status.", "error");
-        return;
-      }
-
-      showQuickStatus(`${status} sent to dashboard.`, "success");
-    }
-  );
-
-  await chrome.tabs.update(dashboardTab.id, { active: true });
-  await chrome.windows.update(dashboardTab.windowId, { focused: true });
- setTimeout(() => {
-  window.close();
-}, 600);
-}
-
-document.getElementById("quickOccupiedBtn").addEventListener("click", () => {
-  sendQuickSeatStatus("Occupied");
+for (const [id, status] of [["quickOccupiedBtn", "Occupied"], ["quickReservedBtn", "Reserved"]]) $(id).addEventListener("click", event => {
+  const data = { lab: $("statusLab").value, seat: $("statusSeat").value.trim(), student: $("statusStudent").value.trim(), testType: $("statusType").value, status, instructorLastName: $("statusInstructor").value, calculatorBorrowed: $("statusCalculator").checked };
+  if (!data.seat || (data.testType === "Untimed" && !data.instructorLastName)) { showQuickStatus("Select a seat and any required instructor.", "error"); return; }
+  send("quickAddSeatStatus", data, event.currentTarget);
 });
-
-document.getElementById("quickReservedBtn").addEventListener("click", () => {
-  sendQuickSeatStatus("Reserved");
+$("statusType").addEventListener("change", () => { $("statusInstructorField").hidden = $("statusType").value !== "Untimed"; $("statusCalculatorField").hidden = !["Placement", "Untimed"].includes($("statusType").value); });
+for (const [id, action] of [["duckBtn", "duck"], ["restoreBtn", "restore"]]) $(id).addEventListener("click", async () => {
+  try { const result = await chrome.runtime.sendMessage({ action }); showQuickStatus(result?.ok ? result.active ? "Audio ducking active." : "Audio restored." : "Audio could not be updated.", result?.ok ? "success" : "error"); } catch (error) { showQuickStatus(error.message, "error"); }
 });
-
-document.querySelectorAll(".popup-tab").forEach(tab => {
-  tab.addEventListener("click", () => {
-    const targetId = tab.dataset.tab;
-
-    document.querySelectorAll(".popup-tab").forEach(btn => {
-      btn.classList.remove("active");
-    });
-
-    document.querySelectorAll(".popup-section").forEach(section => {
-      section.classList.remove("active-section");
-    });
-
-    tab.classList.add("active");
-    document.getElementById(targetId).classList.add("active-section");
-  });
-});
+document.querySelectorAll(".preset-btn").forEach(button => button.addEventListener("click", () => { $("quickHours").value = button.dataset.hours; $("quickMinutes").value = button.dataset.minutes; }));
+document.querySelectorAll(".mini-map-tab").forEach(button => button.addEventListener("click", () => { miniMapLab = button.dataset.lab; document.querySelectorAll(".mini-map-tab").forEach(item => item.classList.toggle("active", item === button)); renderMiniMap(); }));
+document.querySelectorAll(".popup-tab").forEach(button => button.addEventListener("click", () => { document.querySelectorAll(".popup-tab").forEach(item => item.classList.toggle("active", item === button)); document.querySelectorAll(".popup-section").forEach(item => item.classList.toggle("active-section", item.id === button.dataset.tab)); }));
+fetch("seat-layout.json").then(response => response.json()).then(data => { layouts = data; loadMiniMap(); }).catch(() => showQuickStatus("The seat layout could not be loaded.", "error"));
+setInterval(loadMiniMap, 2000);
