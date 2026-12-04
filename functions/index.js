@@ -5,6 +5,7 @@ import { getDatabase } from "firebase-admin/database";
 import { onRequest } from "firebase-functions/v2/https";
 import { assertAccountPermission, DomainError, mutateWorkspace, requireRole, ROLES, text, THEMES } from "./domain.mjs";
 import { staffLeaderboard } from "./staff-metrics.mjs";
+import { DEFAULT_PROFILE_ICON, normalizeProfileIcon } from "./profile-icons.mjs";
 
 const emulator = process.env.FUNCTIONS_EMULATOR === "true";
 const projectId = process.env.GCLOUD_PROJECT || "hc-testing-center";
@@ -54,7 +55,7 @@ async function administrativeAction(action, data, actor) {
     if (password.length < 12) throw new DomainError("Use a temporary password of at least 12 characters.");
     const user = await auth.createUser({ email, password, displayName: name });
     try {
-      await db.ref(`users/${user.uid}`).set({ uid: user.uid, name, email, role: data.role, active: true, theme: "default", avatar: "initials", createdAtMs: Date.now() });
+      await db.ref(`users/${user.uid}`).set({ uid: user.uid, name, email, role: data.role, active: true, theme: "default", avatar: DEFAULT_PROFILE_ICON, createdAtMs: Date.now() });
     } catch (error) {
       await auth.deleteUser(user.uid);
       throw error;
@@ -163,7 +164,7 @@ export const dashboardApi = onRequest({
     if (adminActions.has(action)) { response.json(await administrativeAction(action, data, actor)); return; }
     if (action === "savePreferences") {
       if (!THEMES.includes(data.theme)) throw new DomainError("Choose a valid theme.");
-      const avatar = ["initials", "snowflake", "book", "coffee", "star", "flower", "cat"].includes(data.avatar) ? data.avatar : "initials";
+      const avatar = normalizeProfileIcon(data.avatar);
       await db.ref(`users/${actor.uid}`).update({ theme: data.theme, avatar });
       response.json({}); return;
     }

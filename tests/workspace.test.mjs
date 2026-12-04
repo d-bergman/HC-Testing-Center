@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assertAccountPermission, CLAIM_TTL_MS, mutateWorkspace, normalizeSeat } from "../functions/domain.mjs";
+import { assertAccountPermission, CLAIM_TTL_MS, mutateWorkspace, normalizeSeat, sessionSupportsAds } from "../functions/domain.mjs";
 import { getClosingDeadlineMs } from "../functions/timer-policy.mjs";
 const now = Date.parse("2026-12-03T18:00:00Z");
 const staff = { uid: "staff", name: "Staff", role: "Regular", active: true };
@@ -9,6 +9,17 @@ const developer = { uid: "developer", name: "Developer", role: "Developer", acti
 const timerData = { lab: "C", seat: "C1", student: "Example", test: "Shryock", requestedSeconds: 3600, connectionId: "desk-1" };
 const sessionData = { lab: "C", seat: "C1", student: "Example", testType: "CNA", status: "Occupied", connectionId: "desk-1" };
 const mutate = (state, action, data, id = "record", actor = staff, at = now) => mutateWorkspace(structuredClone(state), action, data, actor, at, id);
+
+test("session ADS availability excludes CLEP, TEAS, CNA and GED only", () => {
+  for (const type of ["CLEP", "TEAS", "CNA", "GED", "Unknown"]) assert.equal(sessionSupportsAds(type), false);
+  for (const type of ["Placement", "Untimed", "HonorLock", "Blackboard", "Other"]) assert.equal(sessionSupportsAds(type), true);
+});
+
+test("omitting a hidden ADS control preserves an existing session flag", () => {
+  const state = mutate({}, "createSession", { ...sessionData, ads: true });
+  const edited = mutate(state, "editSession", { ...sessionData, id: "record", ads: undefined }, "edit");
+  assert.equal(edited.seatStatuses.record.flag, "ADS");
+});
 
 test("ADS switches apply to both timers and sessions, defaulting to No", () => {
   for (const [action, data, collection] of [["createTimer", timerData, "timers"], ["createSession", sessionData, "seatStatuses"]]) {

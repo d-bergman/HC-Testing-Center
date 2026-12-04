@@ -7,6 +7,16 @@ import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebas
 import * as sdk from "firebase/database";
 import { mutateWorkspace, requireRole, THEMES, ROLES, text } from "../../functions/domain.mjs";
 import { staffLeaderboard } from "../../functions/staff-metrics.mjs";
+import { normalizeProfileIcon } from "../../functions/profile-icons.mjs";
+
+// Exercise persistence after office hours; deadline behavior has dedicated policy tests.
+function duringOfficeHours(state, action, data, user, now, id) {
+  if (action !== "createTimer") return mutateWorkspace(state, action, data, user, now, id);
+  const next = mutateWorkspace(state, action, data, user, Date.parse("2026-12-03T18:00:00Z"), id);
+  Object.assign(next.timers[id], { createdAtMs: now, updatedAtMs: now, createdAt: new Date(now).toISOString(), closingDeadlineMs: now + 8 * 3600_000 });
+  if (next.actionLog?.[id]) next.actionLog[id].atMs = now;
+  return next;
+}
 
 test("Spark operations work without HTTP Functions and enforce roles", async () => {
   const env = await initializeTestEnvironment({ projectId: "demo-hc-spark-test", database: { host: "127.0.0.1", port: 9000, rules: await readFile(new URL("../../database.spark.rules.json", import.meta.url), "utf8") } });
@@ -24,8 +34,9 @@ test("Spark operations work without HTTP Functions and enforce roles", async () 
     const imports = {
       "./firebase.js": { auth: localAuth, db, connectionId: "spark-desk" },
       "../vendor/firebase-database.js": sdk,
-      "../../functions/domain.mjs": { mutateWorkspace, requireRole, THEMES, ROLES, text },
-      "./staff-metrics.mjs": { staffLeaderboard }
+      "../../functions/domain.mjs": { mutateWorkspace: duringOfficeHours, requireRole, THEMES, ROLES, text },
+      "./staff-metrics.mjs": { staffLeaderboard },
+      "./profile-icons.mjs": { normalizeProfileIcon }
     };
     await source.link(name => { const values = imports[name]; const module = new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context }); if (name === "./firebase.js") firebaseModule = module; return module; });
     await source.evaluate();
@@ -59,6 +70,7 @@ test("Spark operations work without HTTP Functions and enforce roles", async () 
     await action("checkInSession", { id: session.id });
     assert.equal((await sdk.get(sdk.ref(db, "workspace/seats/C4/session/status"))).val(), "Occupied");
     await action("deleteTimer", { id: created.id, revision: timer.revision });
+    await source.namespace.flushPending();
     const history = (await sdk.get(sdk.ref(db, "history"))).val();
     assert.equal(Object.values(history)[0].id, created.id);
     const historyId = Object.keys(history)[0];
@@ -66,18 +78,25 @@ test("Spark operations work without HTTP Functions and enforce roles", async () 
     assert.equal((await action("getStaffMetrics")).rows[0].total, 2);
     await action("savePreferences", { theme: "auto", avatar: "cat" });
     assert.equal((await sdk.get(sdk.ref(db, "users/staff/avatar"))).val(), "cat");
+    for (const avatar of ["clipboard", "checklist", "calculator", "graduation", "timer", "alarm", "workstation", "notebook", "study", "pencil", "security", "team"]) {
+      await action("savePreferences", { theme: "auto", avatar });
+      assert.equal((await sdk.get(sdk.ref(db, "users/staff/avatar"))).val(), avatar);
+    }
     await assertFails(sdk.update(sdk.ref(db, "users/staff"), { role: "Developer" }));
     await assertFails(sdk.get(sdk.ref(db, "actionLog")));
     await assert.rejects(action("createUser", { name: "No" }), /Firebase Console/);
     await assert.rejects(action("saveAnnouncement", { text: "No" }), /role does not allow/);
     await assertFails(sdk.get(sdk.ref(env.authenticatedContext("disabled").database(), "workspace")));
     await assertFails(sdk.get(sdk.ref(env.unauthenticatedContext().database(), "workspace")));
+    await source.namespace.flushPending();
     localAuth.currentUser.uid = "manager"; firebaseModule.setExport("db", managerDb);
     await action("saveDisplaySettings", { theme: "auto", untimedInstructors: "Thoele\nShryock" });
+    await source.namespace.flushPending();
     assert.equal((await sdk.get(sdk.ref(managerDb, "settings/displayTheme"))).val(), "auto");
     const elevatedDb = env.authenticatedContext("elevated").database();
     localAuth.currentUser.uid = "elevated"; firebaseModule.setExport("db", elevatedDb);
     await action("deleteHistory", { id: historyId });
+    await source.namespace.flushPending();
     assert.equal((await sdk.get(sdk.ref(elevatedDb, `history/${historyId}`))).exists(), false);
     const audit = Object.values((await sdk.get(sdk.ref(managerDb, "actionLog"))).val());
     assert.ok(audit.some(item => item.actionType === "deleteHistory" && item.actorUid === "elevated"));

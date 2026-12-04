@@ -2,8 +2,10 @@ import { auth, db, connectionId } from "./firebase.js";
 import { ref, get, set, remove, update, runTransaction, onDisconnect, serverTimestamp, query, orderByChild, limitToLast, endAt } from "../vendor/firebase-database.js";
 import { mutateWorkspace, requireRole, THEMES, text } from "../../functions/domain.mjs";
 import { staffLeaderboard } from "./staff-metrics.mjs";
+import { normalizeProfileIcon } from "./profile-icons.mjs";
 const disabledActions = new Set(["createUser", "setUserRole", "setUserActive", "deleteUser", "changeUserPassword", "resetUserPassword"]);
 let flushTask = null;
+let flushRequested = false;
 async function actor() {
   if (!auth.currentUser) throw new Error("Please sign in to continue.");
   const profile = (await get(ref(db, `users/${auth.currentUser.uid}`))).val();
@@ -12,7 +14,9 @@ async function actor() {
   return result;
 }
 export async function registerClaimDisconnect(seat) {
-  const user = await actor();
+  return registerDisconnectFor(await actor());
+}
+async function registerDisconnectFor(user) {
   const connection = ref(db, `claimConnections/${connectionId}`);
   await onDisconnect(connection).remove();
   await set(connection, { uid: user.uid, atMs: serverTimestamp() });
@@ -29,12 +33,21 @@ async function saveWithAudit(writes, actionType, action, target, detail, user) {
     [`workspace/outbox/${id}`]: { actorUid: user.uid, atMs, log: { actorUid: user.uid, actorName: user.name, actionType, action, target, detail, atMs, countsAsStudentEntry: false } },
     "workspace/lastOperation": { id, actorUid: user.uid, kind: actionType, atMs }
   });
-  await flushPending().catch(error => console.warn("Activity delivery pending", error.message));
+  requestDelivery();
+}
+
+function requestDelivery() {
+  // The committed outbox is durable; secondary delivery must not hold the UI open.
+  void flushPending().catch(error => console.warn("History/activity delivery pending", error.message));
 }
 
 // The seat transaction retains history/audit deliveries until their atomic write succeeds.
 export function flushPending() {
-  if (!flushTask) flushTask = deliverPending().finally(() => { flushTask = null; });
+  flushRequested = true;
+  if (!flushTask) flushTask = (async () => {
+    do { flushRequested = false; await deliverPending(); }
+    while (flushRequested && auth.currentUser);
+  })().finally(() => { flushTask = null; });
   return flushTask;
 }
 async function deliverPending() {
@@ -80,7 +93,7 @@ export async function sparkAction(action, input = {}) {
   }
   if (action === "savePreferences") {
     if (!THEMES.includes(data.theme)) throw new Error("Choose a valid theme.");
-    const avatar = ["initials", "snowflake", "book", "coffee", "star", "flower", "cat"].includes(data.avatar) ? data.avatar : "initials";
+    const avatar = normalizeProfileIcon(data.avatar);
     await update(ref(db, `users/${user.uid}`), { theme: data.theme, avatar }); return {};
   }
   if (action === "saveDisplaySettings") {
@@ -132,9 +145,12 @@ export async function sparkAction(action, input = {}) {
     if (!result.committed) throw new Error("Announcement changed. Please retry.");
     return { id };
   }
-  if (action === "claimSeat") await registerClaimDisconnect(data.seat);
-  const id = crypto.randomUUID(), settings = (await get(ref(db, "settings"))).val() || {};
-  const connections = (await get(ref(db, "claimConnections"))).val() || {};
+  if (action === "claimSeat") await registerDisconnectFor(user);
+  const id = crypto.randomUUID();
+  const [settingsSnapshot, connectionsSnapshot] = await Promise.all([
+    get(ref(db, "settings")), get(ref(db, "claimConnections"))
+  ]);
+  const settings = settingsSnapshot.val() || {}, connections = connectionsSnapshot.val() || {};
   let failure;
   const result = await runTransaction(ref(db, "workspace"), current => {
     if (!current) return current;
@@ -163,7 +179,7 @@ export async function sparkAction(action, input = {}) {
   if (failure) throw failure;
   if (!result.committed || !result.snapshot.val()?.schemaVersion) throw new Error("The seat change was not saved. Check the connection and retry.");
   // A committed seat action is not repeated if its audit/history delivery is delayed.
-  if (!["claimSeat", "releaseSeat"].includes(action)) await flushPending().catch(error => console.warn("History/activity delivery pending", error.message));
+  if (!["claimSeat", "releaseSeat"].includes(action)) requestDelivery();
   return { ok: true, id: data.id || id };
 }
 setInterval(() => { if (auth.currentUser) flushPending().catch(() => {}); }, 15_000);

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History - Testing Center Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="assets/css/main.css?v=3.1.0" rel="stylesheet" />
+  <link href="assets/css/session.css?v=3.1.0" rel="stylesheet" />
+  <link href="assets/css/history.css?v=3.1.0" rel="stylesheet" />
+  <link rel="icon" href="assets/img/favicon.png" />
+</head>
+<body>
+  <div class="app-shell container-fluid py-3">
+    <header class="app-header d-flex align-items-center justify-content-between gap-3 mb-3">
+      <div class="d-flex align-items-center gap-3"><img class="header-brand-logo" src="assets/img/harper-symbol.svg" alt="Harper College" draggable="false" /><div><h1 class="mb-0">Testing Center Dashboard</h1><p class="mb-0 text-secondary-custom">History</p></div></div>
+      <div class="header-toolbar d-flex align-items-center gap-2"><button id="sidebarToggleBtn" type="button" class="btn btn-sound"><i data-lucide="menu"></i>Menu</button><a class="btn btn-sound" href="index.html"><i data-lucide="chevron-left"></i>Back to Dashboard</a></div>
+    </header>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <nav id="appSidebar" class="app-sidebar" aria-label="Dashboard menu"><div class="sidebar-header"><h2>Dashboard Menu</h2><button id="sidebarCloseBtn" type="button" class="sidebar-close-btn" aria-label="Close menu">&times;</button></div><a href="index.html"><i data-lucide="layout-dashboard" aria-hidden="true"></i> Dashboard</a><a href="resources.html">🔗 Resources</a><a href="guides.html">📚 Guides</a><a href="faq.html">❓ FAQ</a><a href="metrics.html">📊 Metrics</a><a href="directory.html">👨‍🏫 Instructor Directory</a></nav>
+    <main class="panel history-workspace">
+      <h2 class="history-title">History</h2>
+      <p class="text-secondary-custom">Archived timers and sessions</p>
+      <form id="historyFilters" class="history-filters">
+        <label class="history-search"><span>Search</span><input id="historySearch" class="form-control" type="search" placeholder="Search first name or seat" /></label>
+        <label><span>Cleared From</span><input id="historyFrom" class="form-control" type="date" /></label>
+        <label><span>Cleared To</span><input id="historyTo" class="form-control" type="date" /></label>
+        <label><span>Lab</span><select id="historyLab" class="form-select"><option value="">All Labs</option><option value="B">Lab B</option><option value="C">Lab C</option></select></label>
+        <label><span>Test Type</span><select id="historyType" class="form-select"><option value="">All Test Types</option></select></label>
+        <label><span>Instructor</span><select id="historyInstructor" class="form-select"><option value="">All Instructors</option></select></label>
+        <button id="resetHistoryFilters" type="button" class="btn btn-sound history-reset" title="Reset filters" aria-label="Reset history filters"><i data-lucide="rotate-ccw"></i></button>
+      </form>
+      <p id="historyError" class="password-error" role="alert"></p>
+      <div id="historyLayout" class="history-layout">
+        <section class="history-results" aria-label="History results">
+          <div class="history-toolbar"><strong id="historyCount" aria-live="polite">Loading history...</strong><select id="historySort" class="form-select" aria-label="Sort history"><option value="removedAt-desc">Newest cleared first</option><option value="removedAt-asc">Oldest cleared first</option><option value="createdAt-desc">Newest created first</option><option value="createdAt-asc">Oldest created first</option><option value="seat-asc">Seat ascending</option><option value="seat-desc">Seat descending</option><option value="student-asc">First name A-Z</option><option value="student-desc">First name Z-A</option><option value="test-asc">Test / instructor A-Z</option><option value="test-desc">Test / instructor Z-A</option></select></div>
+          <div class="history-table-wrap"><table class="history-table"><thead><tr><th scope="col" data-history-column="seat"><button type="button" data-sort-field="seat">Seat <i data-lucide="arrow-up-down"></i></button></th><th scope="col" data-history-column="student"><button type="button" data-sort-field="student">First Name <i data-lucide="arrow-up-down"></i></button></th><th scope="col" data-history-column="test"><button type="button" data-sort-field="test">Test / Instructor <i data-lucide="arrow-up-down"></i></button></th><th scope="col" data-history-column="createdAt"><button type="button" data-sort-field="createdAt">Created <i data-lucide="arrow-up-down"></i></button></th><th scope="col" data-history-column="removedAt"><button type="button" data-sort-field="removedAt">Cleared <i data-lucide="arrow-up-down"></i></button></th></tr></thead><tbody id="historyRows"></tbody></table></div>
+          <div class="history-pagination"><span id="historyRange"></span><label>Rows <select id="historyPageSize" class="form-select"><option>10</option><option>25</option><option>50</option><option>100</option></select></label><div class="d-flex align-items-center gap-2"><button id="historyPrevious" type="button" class="btn btn-sound" aria-label="Previous history page"><i data-lucide="chevron-left"></i></button><span id="historyPageLabel"></span><button id="historyNext" type="button" class="btn btn-sound" aria-label="Next history page"><i data-lucide="chevron-right"></i></button></div></div>
+        </section>
+        <aside id="historyDetails" class="history-details" aria-labelledby="historyDetailsTitle" hidden></aside>
+      </div>
+    </main>
+    <footer class="footer mt-3 d-flex justify-content-between gap-3"><span>Harper Testing Center - History</span><span>Version <span class="app-version"></span></span></footer>
+  </div>
+  <div class="modal fade" id="deleteHistoryModal" tabindex="-1" aria-labelledby="deleteHistoryTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content alarm-modal"><div class="modal-header"><h2 id="deleteHistoryTitle" class="modal-title">Delete History Record</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><p id="deleteHistoryMessage"></p><p id="deleteHistoryError" class="password-error" role="alert"></p></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" id="confirmDeleteHistoryBtn" class="btn btn-danger">Delete Record</button></div></div></div></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="assets/dist/global-alarm-WPSUFDSD.js"></script>
+  <script type="module" src="assets/dist/history-RSZ44MB3.js"></script>
+</body>
+</html>

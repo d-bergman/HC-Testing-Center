@@ -5,6 +5,10 @@ export const TEST_TYPES = ["CNA", "GED", "TEAS", "CLEP", "Placement", "HonorLock
 export const THEMES = ["auto", "default", "winter", "spring", "summer", "fall"];
 export const CLAIM_TTL_MS = 90_000;
 
+export function sessionSupportsAds(testType) {
+  return TEST_TYPES.includes(testType) && !["CLEP", "TEAS", "CNA", "GED"].includes(testType);
+}
+
 export class DomainError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
 }

@@ -259,7 +259,11 @@ h2 {
 }
 
 .seat-status-calculator-field {
-  flex: 0 0 74px;
+  flex: 0 0 82px;
+}
+
+.calculator-switch:has(input[aria-label="Calculator borrowed"]) {
+  width: 82px;
 }
 
 .form-switch-control input {
@@ -918,6 +922,8 @@ h2 {
   align-items: center;
   justify-content: center;
   min-width: 64px;
+  width: 64px;
+  font-variant-numeric: tabular-nums;
   padding: 10px;
   border-radius: 8px;
   font-weight: 900;

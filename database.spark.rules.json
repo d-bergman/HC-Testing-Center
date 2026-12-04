@@ -37,7 +37,7 @@
           ".validate": "newData.isString() && newData.val().matches(/^(auto|default|winter|spring|summer|fall)$/)"
         },
         "avatar": {
-          ".validate": "newData.isString() && newData.val().matches(/^(initials|snowflake|book|coffee|star|flower|cat)$/)"
+          ".validate": "newData.isString() && newData.val().matches(/^(initials|clipboard|checklist|calculator|graduation|timer|alarm|workstation|notebook|study|pencil|security|team|snowflake|book|coffee|star|flower|cat)$/)"
         }
       }
     },

@@ -2,6 +2,7 @@ import { onOperationalValue } from "./operational-data.js";
 import { db } from "./firebase.js";
 import { getDatabase, onValue, ref } from "../vendor/firebase-database.js";
 import { requireSession } from "./session.js";
+import { seatBadgeLabel } from "./seat-label.mjs";
 import { snapshotRecords } from "./safe-ui.js";
 import { getProjectedEndMs, getRemainingSeconds } from "./timer-closing.mjs";
 import { getCompletionTransitions, getPageRotationMs, getTimerPage, MAX_TIMERS_PER_PAGE, sortTimersByCompletion } from "./timer-monitor.mjs";
@@ -81,7 +82,7 @@ function createRow(timer) {
   row.className = "monitor-row";
   row.dataset.timerId = timer.id;
 
-  const seat = cell("monitor-seat", timer.seat);
+  const seat = cell("monitor-seat", seatBadgeLabel(timer.seat));
   if (timer.lab === "B") seat.classList.add("lab-b");
   row.appendChild(seat);
   row.appendChild(cell("monitor-name", timer.student));

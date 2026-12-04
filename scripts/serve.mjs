@@ -8,7 +8,7 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
 const clients = new Set();
 const reload = `<script>const localUpdates=new EventSource('/__events');localUpdates.onmessage=()=>{if(!document.querySelector('.modal.show')&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))location.reload()};</script>`;
 export function isPublicPath(pathname) {
-  return /^\/(?:version\.json$|[a-z-]+\.html$|assets\/|testing-center-ducker\/|functions\/(?:domain|timer-policy|staff-metrics)\.mjs$)/.test(pathname);
+  return /^\/(?:version\.json$|[a-z-]+\.html$|demo\/[a-z-]+\.html$|assets\/|testing-center-ducker\/|functions\/(?:domain|timer-policy|staff-metrics)\.mjs$)/.test(pathname);
 }
 export function startServer(port = 8765) {
   const server = http.createServer((request, response) => {

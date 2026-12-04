@@ -1,0 +1,1 @@
+import{a as e,j as n,x as o}from"./chunk-IU7R4BX7.js";async function d(a,p,u){try{await n(e(a,`${p}/${u}`),t=>t?{...t,openCount:(Number(t.openCount)||0)+1,lastOpenedAtMs:Date.now(),lastOpenedAt:new Date().toISOString()}:void 0,{applyLocally:!1})}catch{o("The page opened, but its usage count could not be updated.",!0)}}export{d as a};

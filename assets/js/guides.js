@@ -256,8 +256,6 @@ window.openGuideModal = async function(id) {
   const guide = guides.find(g => g.id === id);
   if (!guide) return;
 
-  await trackOpen(db, "guides", id);
-
   viewGuideTitle.textContent = guide.title || "Guide";
 
   viewGuideMeta.textContent =
@@ -267,6 +265,7 @@ window.openGuideModal = async function(id) {
     safeMarkdown(guide.content || "");
 
   viewGuideModal.show();
+  void trackOpen(db, "guides", id);
 };
 
 window.openEditGuideModal = async function(id) {

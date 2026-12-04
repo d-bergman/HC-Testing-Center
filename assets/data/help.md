@@ -1,8 +1,14 @@
 # Overview
 
+Open **Menu > History** for the dedicated archive page. The dashboard no longer has Timers/History navigation tabs. History supports first-name or seat search (including C08), Cleared From/To dates in Chicago time, lab/test-type/instructor filters, sortable columns, and 10/25/50/100-row pagination. Select a row to view record details and recorded creator/clearer names; missing legacy fields say Not recorded. Elevated, Manager and Developer roles can delete a record after confirmation. All staff can view history. Alarms remain available on the History page.
+
 This dashboard is used to manage live testing activity across Lab B and Lab C. It tracks active timers, occupied seats, reserved seats, seat flags, projected end times, alarms, connected users, and seat history in real time.
 
 Staff can add timers or sessions from the main form, or directly from an empty seat on the map using the seat Quick Add button. Active timers and sessions appear on the left side for quick management.
+
+The left activity area has **Timers** (default), **Sessions**, **Reserved**, and **All** tabs. Sessions excludes reservations; All includes both along with timers. Use **All Labs**, **Lab B**, or **Lab C** to filter the list independently of the map, and choose **Ending Soon**, **Seat Order**, or **Newest First**. Tab counts follow the lab filter. On desktop the list scrolls independently while the map stays visible. Sorting updates with data/filter changes, not every countdown tick.
+
+**Manual Entry** is collapsed by default because seat-map Quick Add is the primary entry method. Expand it to use the original timer/session forms; its open/closed state is remembered on this browser. Expanding or collapsing does not clear entered values.
 
 ## Actions Menu
 
@@ -30,7 +36,7 @@ The **Staff** tab on Metrics ranks recorded timer and session creations, with se
 
 ## Quick Add
 
-Use **ADS?** beside Calculator when adding or editing a timer or session. Yes applies the ADS seat flag directly; No removes an ADS flag without clearing unrelated flags. The switch defaults to No for new entries and stays available for tests without a calculator option. The Flag command remains available for other seat flags.
+Use **ADS?** beside Calculator when adding or editing a timer or session. Yes applies the ADS seat flag directly; No removes an ADS flag without clearing unrelated flags. The switch defaults to No for new entries. CLEP, TEAS, CNA and GED sessions do not show the ADS switch; other test types retain it even without a calculator option. Hiding it does not remove an existing seat flag. The Flag command remains available for other seat flags.
 
 Use **Actions** beside Menu to add an instructor, resource, guide, or FAQ without leaving the dashboard. Each form uses the same fields as its directory page.
 

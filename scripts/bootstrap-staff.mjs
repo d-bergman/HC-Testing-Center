@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import fs from "node:fs";
+import { DEFAULT_PROFILE_ICON } from "../functions/profile-icons.mjs";
 const require = createRequire(new URL("../functions/package.json", import.meta.url));
 const { initializeApp, applicationDefault, deleteApp } = require("firebase-admin/app");
 const { getDatabase } = require("firebase-admin/database");
@@ -14,7 +15,7 @@ try {
     const account = await auth.getUser(person.uid);
     if (!account.email || (person.expectedEmail && account.email.toLowerCase() !== person.expectedEmail)) throw new Error(`UID/email mismatch for ${person.name}. Nothing has been written.`);
     const previous = (await db.ref(`users/${person.uid}`).get()).val() || {};
-    writes[`users/${person.uid}`] = { ...previous, name: person.name, email: account.email, role: person.role, active: !account.disabled, theme: previous.theme || "auto", avatar: previous.avatar || "initials" };
+    writes[`users/${person.uid}`] = { ...previous, name: person.name, email: account.email, role: person.role, active: !account.disabled, theme: previous.theme || "auto", avatar: previous.avatar || DEFAULT_PROFILE_ICON };
     console.log(`${person.name}: ${account.email}, ${person.role}, ${account.disabled ? "disabled" : "active"}`);
   }
   if (!process.argv.includes("--apply")) console.log("Dry run only. No profiles or Auth accounts changed.");

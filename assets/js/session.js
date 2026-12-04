@@ -9,9 +9,11 @@ import "./tooltips.js";
 import "./seasonal-effects.js";
 import "./update-notice.js";
 import "./brand-protection.js";
+import "./it-review-access.js";
 import { setupFeedback } from "./feedback.js";
 import { resolveTheme } from "./theme-calendar.mjs";
 import { APP_VERSION } from "./update-check.mjs";
+import { PROFILE_ICONS, normalizeProfileIcon } from "./profile-icons.mjs";
 
 export let currentProfile = null;
 export let displaySettings = { displayTheme: "winter", untimedInstructors: ["Thoele", "Shryock"] };
@@ -111,15 +113,35 @@ function mountAccountCorner() {
     <div class="modal-header"><h2 class="modal-title">My Profile</h2><button class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div>
     <form id="accountPreferencesForm"><div class="modal-body"><p id="accountProfileDetail" class="text-secondary-custom"></p>
       <label for="accountTheme" class="form-label">Theme</label><select id="accountTheme" class="form-select"><option value="auto">Auto</option><option value="default">Default</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option></select>
-      <label for="accountAvatar" class="form-label mt-3">Profile icon</label><select id="accountAvatar" class="form-select"><option value="initials">Initials</option><option value="snowflake">Snowflake</option><option value="book">Book</option><option value="coffee">Coffee</option><option value="star">Star</option><option value="flower">Flower</option><option value="cat">Cat Face</option></select>
+      <label for="accountAvatarPicker" class="form-label mt-3">Profile icon</label>
+      <input id="accountAvatar" type="hidden" />
+      <div class="dropdown profile-icon-picker"><button id="accountAvatarPicker" type="button" class="form-select profile-icon-selected" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="menu"></button>
+        <ul class="dropdown-menu profile-icon-menu" role="menu" aria-label="Profile icons">${Object.entries(PROFILE_ICONS).map(([value, item]) => `<li role="none"><button type="button" class="dropdown-item" role="menuitemradio" aria-checked="false" data-profile-icon="${value}"><i data-lucide="${item.icon}" aria-hidden="true"></i><span>${item.label}</span></button></li>`).join("")}</ul>
+      </div>
       <p id="accountPreferencesError" role="alert" class="password-error mt-2"></p></div>
       <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary-custom" type="submit">Save</button></div></form></div></div>`;
   document.body.appendChild(modal);
   const instance = new bootstrap.Modal(modal);
+  function showIconSelection(value) {
+    const selected = normalizeProfileIcon(value), item = PROFILE_ICONS[selected];
+    document.getElementById("accountAvatar").value = selected;
+    const button = document.getElementById("accountAvatarPicker");
+    button.innerHTML = `<i data-lucide="${item.icon}" aria-hidden="true"></i><span>${item.label}</span>`;
+    modal.querySelectorAll("[data-profile-icon]").forEach(option => {
+      const active = option.dataset.profileIcon === selected;
+      option.classList.toggle("active", active); option.setAttribute("aria-checked", String(active));
+    });
+    refreshIcons(button);
+  }
+  modal.querySelector(".profile-icon-menu").addEventListener("click", event => {
+    const option = event.target.closest("[data-profile-icon]");
+    if (option) showIconSelection(option.dataset.profileIcon);
+  });
+  refreshIcons(modal);
   document.getElementById("accountPreferencesBtn").addEventListener("click", () => {
     document.getElementById("accountProfileDetail").textContent = `${currentProfile.name} - ${currentProfile.role}`;
     document.getElementById("accountTheme").value = currentProfile.theme || "default";
-    document.getElementById("accountAvatar").value = currentProfile.avatar || "initials";
+    showIconSelection(currentProfile.avatar);
     document.getElementById("accountPreferencesError").textContent = "";
     instance.show();
   });
@@ -136,6 +158,15 @@ function mountAccountCorner() {
     location.reload();
   });
   refreshIcons(controls);
+}
+
+function addHistoryLink() {
+  const menu = document.getElementById("appSidebar");
+  if (!menu || menu.querySelector('a[href="history.html"]')) return;
+  const link = document.createElement("a"); link.href = "history.html"; link.innerHTML = '<i data-lucide="history" aria-hidden="true"></i> History';
+  menu.querySelector(".sidebar-header")?.after(link);
+  if (!link.isConnected) menu.appendChild(link);
+  refreshIcons(link);
 }
 
 await setPersistence(auth, browserSessionPersistence);
@@ -167,6 +198,7 @@ onAuthStateChanged(auth, user => {
     document.querySelectorAll(".app-version").forEach(element => { element.textContent = APP_VERSION; });
     document.getElementById("appShell")?.classList.remove("startup-hidden");
     mountAccountCorner();
+    addHistoryLink();
     setupFeedback(currentProfile);
     if (document.getElementById("signedInName")) {
       document.getElementById("signedInName").textContent = currentProfile.name;
@@ -174,9 +206,8 @@ onAuthStateChanged(auth, user => {
       button.querySelector("svg, .profile-initials")?.remove();
       const avatar = document.createElement("span");
       avatar.className = "profile-initials";
-      const icon = { snowflake: "snowflake", book: "book-open", coffee: "coffee", star: "star", flower: "flower-2", cat: "cat" }[currentProfile.avatar];
-      if (icon) avatar.innerHTML = `<i data-lucide="${icon}"></i>`;
-      else avatar.textContent = currentProfile.name.split(/\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase();
+      const icon = PROFILE_ICONS[normalizeProfileIcon(currentProfile.avatar)].icon;
+      avatar.innerHTML = `<i data-lucide="${icon}"></i>`;
       avatar.setAttribute("aria-hidden", "true");
       button.prepend(avatar);
       refreshIcons(button);

@@ -1,0 +1,2 @@
+export const REVIEW_SALT = "dcf3fb66a24e0b75b5a26cd25781c115";
+export const REVIEW_DIGEST = "b2160b04d4d269535277a335d60dd3f69596f899ad8a8b23dd5ee7b18b9fa570";

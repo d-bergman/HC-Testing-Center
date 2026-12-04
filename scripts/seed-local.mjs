@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { DEFAULT_PROFILE_ICON } from "../functions/profile-icons.mjs";
 const require = createRequire(new URL("../functions/package.json", import.meta.url));
 const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
@@ -24,7 +25,7 @@ const users = {};
 for (const [uid, name, email, role] of people) {
   try { await auth.createUser({ uid, email, displayName: name, password }); }
   catch (error) { if (error.code !== "auth/uid-already-exists" && error.code !== "auth/email-already-exists") throw error; await auth.updateUser(uid, { password, disabled: false }); }
-  users[uid] = { uid, name, email, role, active: true, theme: "winter", avatar: "initials", createdAtMs: now };
+  users[uid] = { uid, name, email, role, active: true, theme: "winter", avatar: DEFAULT_PROFILE_ICON, createdAtMs: now };
 }
 const timers = {};
 const examples = [["C12", "Alex", "Shryock", 360], ["C16", "Sam", "Thoele", 1800], ["C8", "Taylor", "Shryock", 3600], ["C32", "Jordan", "Thoele", 5400], ["B17", "Morgan", "Shryock", 7200], ["B13", "Casey", "Thoele", 9000], ["B19", "Riley", "Shryock", 10800]];

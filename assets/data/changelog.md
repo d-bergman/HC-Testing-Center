@@ -1,3 +1,43 @@
+# Version 3.1.0 - December 4, 2026
+
+Version 3.1.0 improves high-volume testing workflows with a reorganized activity panel, a dedicated History page, expanded profile customization and an isolated IT evaluation environment. This release also addresses input validation and interaction delays while preserving existing timer behavior and access permissions.
+
+## Dashboard and Lab Maps
+
+The activity panel now organizes records into Timers, Sessions, Reserved and All views, with Timers selected by default. Staff can filter by lab and sort by approaching completion, seat order or newest entry. View counts reflect the selected lab, and the list scrolls independently to make busy testing periods easier to manage.
+
+Manual Entry is now a compact, collapsible Add Timer / Session section that remembers its expanded or collapsed state. The activity panel follows the lab map's natural height, preserving the original seat dimensions, aisle spacing and page padding without compressing the map. Both panels follow normal page scrolling.
+
+Lab navigation is more compact, and the seat-color and camera-coverage legends are available through a themed Key popover. Single-digit seat badges use consistent three-character labels, such as C01 and B07, in activity lists, History and the timer monitor. Stored seat identifiers and map labels are unchanged.
+
+The footer now displays a compact Online count. Hovering, focusing or clicking the count reveals connected staff, with duplicate connections consolidated and the current employee identified.
+
+## Dedicated History Page
+
+History is now accessible through Menu as a separate page, replacing the dashboard's Timers/History tabs. The page provides first-name and seat search, Chicago-local cleared-date filters, lab, test-type and instructor filters, sortable columns, and pagination with 10, 25, 50 or 100 records per page.
+
+A record-details panel displays available test information, calculator and accommodation flags, and the employees who created and cleared the entry. Older records clearly identify information that was not recorded. Permanent deletion remains restricted to Elevated, Manager and Developer roles and requires confirmation. Timer alarms remain available while viewing History, and the menu styling matches the dashboard.
+
+## Forms and Profile Settings
+
+Timer creation and editing once again accept total-minute values such as 75 or 275, including seat-map Quick Add and extension requests. Hours and minutes are combined, seconds remain limited to 0 through 59, and the total duration remains limited to 24 hours. Closing-time trimming is unchanged.
+
+Calculator and ADS labels have been simplified, with explanatory tooltips for Calculator borrowed and Accommodations. ADS controls are hidden for CLEP, TEAS, CNA and GED sessions. Hidden controls do not apply new ADS selections or remove existing flags. Quick Add now uses consistent placeholders, locked Lab and Seat fields, improved Calculator-switch spacing and matching confirmation and Cancel button heights.
+
+Profile settings include twelve additional testing-center icons and an icon-preview dropdown. The Initials option has been replaced by Test Clipboard as the default, while existing non-initial selections are preserved. The backward-compatible RTDB validation update allows the new icons without changing other access permissions.
+
+## Performance and Reliability
+
+Confirmed timer and session actions no longer wait for secondary history and activity-log delivery before completing in the interface. Pending deliveries are retained for background retry, while operational transactions continue to require confirmation. Independent reads are performed concurrently, redundant seat-claim requests have been reduced, and icon updates are limited to affected interface regions.
+
+The dashboard no longer subscribes to History records in the background. Guides open before their usage counters finish saving, and activity sorting responds to data or filter changes rather than every countdown tick. Release metadata and cache-safe production and demo builds are aligned at version 3.1.0.
+
+## IT Evaluation Demo
+
+A separate interactive demo is available through Ctrl+Alt+Shift+I and a dedicated review password. It uses fictional, in-memory records with no Firebase connection. Changes reset on navigation or reload, and audible alarms and extension integration are disabled. The review password is a convenience gate for sample data, not a security boundary for production records.
+
+The demo includes the updated dashboard, History, reference pages, feedback and administrative review screens. Its unlock flow removes the password field after successful verification. Supporting IT review documentation has also been updated to describe the application's authentication, permissions, workflows and evaluation access.
+
 # Version 3.0.3 - 12/3/26
 
 - Fixed Refresh Dashboard reloading cached modules and leaving the update notice visible. Refresh now requests a unique page URL; production pages use content-hashed JavaScript entry points and shared chunks plus versioned stylesheet URLs.

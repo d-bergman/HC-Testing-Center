@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Testing Center Dashboard</title>
+
+  <!-- Bootstrap 5.3 -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="../assets/css/main.css?v=3.1.0" />
+  <link rel="stylesheet" href="../assets/css/session.css?v=3.1.0" />
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+</head>
+
+<body>
+
+  <div id="appLoader" class="app-loader" role="status" aria-live="polite">
+  <div class="loader-card">
+    <div class="loader-orbit">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <h2>Loading Dashboard</h2>
+    <p>Preparing your workspace...</p>
+
+    <div class="loader-bar">
+      <div class="loader-bar-fill"></div>
+    </div>
+  </div>
+</div>
+
+  <div id="passwordScreen" class="password-screen">
+  <div class="password-card">
+    <h1>Testing Center Dashboard</h1>
+    <p>Enter password to continue.</p>
+
+    <input
+      id="passwordInput"
+      type="password"
+      class="form-control"
+      placeholder="Password"
+    />
+
+    <button id="passwordBtn" class="btn btn-primary-custom w-100 mt-3">
+      Enter
+    </button>
+
+    <p id="passwordError" class="password-error"></p>
+  </div>
+</div>
+
+
+
+  <div id="appShell" class="app-shell container-fluid py-3 startup-hidden">
+
+    <!-- Header -->
+    <header class="app-header d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3 mb-3">
+      <div class="d-flex align-items-center gap-3">
+        <img class="header-brand-logo" src="../assets/img/harper-symbol.svg" alt="Harper College" width="62" height="62" draggable="false" />
+        <div>
+          <h1 class="mb-0">Testing Center Dashboard</h1>
+          <div class="header-subline">
+            <p class="mb-0 text-secondary-custom">Live Timers and Lab Map</p>
+            <div class="sync-status"><span class="sync-dot"></span><span id="syncStatus">Live Sync: Connecting...</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-toolbar d-flex flex-row flex-wrap align-items-center gap-2">
+        <div class="time-box"><button id="headerClock" type="button" class="btn btn-sound" aria-label="Current time and date" title="Current time and date"><i data-lucide="clock-3"></i></button></div>
+<button
+  id="addAnnouncementBtn"
+  class="btn btn-sound"
+>
+  📢
+</button>
+<div class="d-flex gap-2">
+<button
+  id="sidebarToggleBtn"
+  class="btn btn-sound"
+  type="button"
+>
+  ☰ Menu
+</button>
+<div class="dropdown">
+  <button id="actionsMenuBtn" class="btn btn-sound dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Actions
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end actions-menu" aria-labelledby="actionsMenuBtn">
+    <li><button class="dropdown-item" type="button" data-quick-action="instructor">Add Instructor</button></li>
+    <li><button class="dropdown-item" type="button" data-quick-action="resource">Add Resource</button></li>
+    <li><button class="dropdown-item" type="button" data-quick-action="guide">Add Guide</button></li>
+    <li><button class="dropdown-item" type="button" data-quick-action="faq">Add FAQ</button></li>
+  </ul>
+</div>
+</div>
+
+<div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+<nav id="appSidebar" class="app-sidebar">
+  <div class="sidebar-header">
+    <h2>Dashboard Menu</h2>
+    <button id="sidebarCloseBtn" type="button">×</button>
+  </div>
+
+  <a href="resources.html">🔗 Resources</a>
+  <a href="guides.html">📚 Guides</a>
+  <a href="faq.html">❓ FAQ</a>
+  <a href="metrics.html">📊 Metrics</a>
+  <a href="directory.html">👨‍🏫 Instructor Directory</a>
+  <div class="sidebar-divider"></div>
+
+<button
+  id="sidebarHelpBtn"
+  class="sidebar-action-btn"
+  type="button"
+>
+  ❔ Help
+</button>
+
+<button
+  id="enableSoundBtn"
+  class="sidebar-action-btn"
+  type="button"
+>
+  🔊 Sound Backup
+</button>
+</nav>
+      </div>
+    </header>
+
+    <!--Announcement Banner-->
+    <section
+  id="announcementBannerContainer"
+  class="announcement-banner-container mb-3"
+>
+</section>
+    <!-- Main Layout -->
+    <main class="row g-3 dashboard-workspace" id="dashboardWorkspace">
+
+      <!-- Left Panel -->
+      <section class="col-12 col-xxl-5">
+        <div class="panel h-100 activity-panel">
+
+          <div class="tab-content">
+
+            <!-- Timers Pane -->
+            <div class="active" id="timersPane">
+
+              <!-- Add Timer -->
+              <details class="app-card manual-entry mb-3" id="manualEntry">
+                <summary><span class="manual-entry-command"><i data-lucide="plus" aria-hidden="true"></i><strong>Add Timer / Session</strong></span><span class="manual-entry-caption">Manual Entry</span><i data-lucide="chevron-down" class="manual-chevron" aria-hidden="true"></i></summary>
+                <div class="manual-entry-fields">
+                <div class="form-mode-toggle mb-3">
+  <button id="timerModeBtn" class="btn form-mode-btn active" type="button">
+    Timers
+  </button>
+
+  <button id="seatStatusModeBtn" class="btn form-mode-btn" type="button">
+    Sessions
+  </button>
+</div>
+
+<h2 id="formTitle">Add New Timer</h2>
+
+                <div class="row g-3 align-items-end">
+                  <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="labInput" class="form-label">Lab</label>
+                    <select id="labInput" class="form-select">
+                      <option value="C">Lab C</option>
+                      <option value="B">Lab B</option>
+                    </select>
+                  </div>
+
+                  <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="seatInput" class="form-label">Seat</label>
+                    <input id="seatInput" class="form-control" type="text" placeholder="C16" maxlength="3" />
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <label for="studentInput" class="form-label">Student Name</label>
+                    <input id="studentInput" class="form-control" type="text" placeholder="John" maxlength="12" />
+                  </div>
+
+<div id="testOptionalField" class="col-12 col-md-6">
+  <label for="testInput" class="form-label">Instructor</label>
+  <div class="instructor-autocomplete">
+    <input id="testInput" class="form-control" type="text" placeholder="Search or type last name" maxlength="64" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="testInputSuggestions"/>
+    <ul id="testInputSuggestions" class="instructor-suggestions" role="listbox" hidden></ul>
+  </div>
+</div>
+<div id="timerTimeFields" class="col-12 col-md-6 d-flex gap-3">
+  <div style="max-width: 110px;">
+    <label for="hoursInput" class="form-label">Hours</label>
+    <input id="hoursInput" class="form-control" type="number" min="0" placeholder="2"/>
+  </div>
+
+  <div style="max-width: 110px;">
+    <label for="minutesInput" class="form-label">Minutes</label>
+    <input id="minutesInput" class="form-control" type="number" min="0" placeholder="30"/>
+  </div>
+</div>
+
+  <div id="calculatorBorrowedField" class="col-12 col-md-6">
+  <label class="form-label d-block" data-tooltip="Calculator borrowed" tabindex="0">Calculator</label>
+
+  <label class="form-switch-control calculator-switch">
+    <input type="checkbox" name="calculatorBorrowed" role="switch" aria-label="Calculator borrowed" />
+    <span class="form-switch-track">
+      <span class="form-switch-thumb"></span>
+      <span class="form-switch-off">No</span>
+      <span class="form-switch-on">Yes</span>
+    </span>
+  </label>
+</div>
+
+    <div id="timerFields" class="row g-3 align-items-end">
+  <div class="col-12">
+    <button id="startTimerBtn" class="btn btn-primary-custom compact-add-btn">
+      + Add Timer
+    </button>
+  </div>
+</div>
+
+<div id="seatStatusFields" class="row g-3 align-items-end d-none">
+  <div class="col-12 col-sm-6 d-flex flex-wrap align-items-end gap-3">
+    <div class="seat-status-switch-field">
+      <label for="seatStatusInput" class="form-label d-block">Seat Status</label>
+      <label class="form-switch-control status-switch">
+        <input id="seatStatusInput" type="checkbox" role="switch" aria-label="Reserved seat status" />
+        <span class="form-switch-track">
+          <span class="form-switch-thumb"></span>
+          <span class="form-switch-off">Occupied</span>
+          <span class="form-switch-on">Reserved</span>
+        </span>
+      </label>
+    </div>
+
+    <div id="seatStatusCalculatorBorrowedField" class="seat-status-calculator-field d-none">
+      <label class="form-label d-block" data-tooltip="Calculator borrowed" tabindex="0">Calculator</label>
+      <label class="form-switch-control calculator-switch">
+        <input type="checkbox" name="seatStatusCalculatorBorrowed" role="switch" aria-label="Calculator borrowed" />
+        <span class="form-switch-track">
+          <span class="form-switch-thumb"></span>
+          <span class="form-switch-off">No</span>
+          <span class="form-switch-on">Yes</span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6">
+    <label for="testTypeInput" class="form-label">Test Type</label>
+    <select id="testTypeInput" class="form-select">
+      <option value="CNA">CNA</option>
+      <option value="GED">GED</option>
+      <option value="TEAS">TEAS</option>
+      <option value="CLEP">CLEP</option>
+      <option value="Placement">Placement </option>
+      <option value="HonorLock">HonorLock </option>
+      <option value="Blackboard">Blackboard</option>
+      <option value="Untimed">Untimed</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+
+  <div class="col-12">
+    <div id="sessionInstructorField" class="d-none mb-3"><label class="form-label" for="sessionInstructorInput">Instructor</label><select id="sessionInstructorInput" class="form-select"></select></div>
+    <button id="addSeatStatusBtn" class="btn btn-primary-custom compact-add-btn">
+      + Add Session
+    </button>
+  </div>
+</div>
+                </div>
+                </div>
+              </details>
+
+              <!-- Active Timers -->
+              <section class="app-card activity-section">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <h2 class="mb-0">Activity</h2>
+                    <button id="openTimerWindowBtn" class="timer-popout-btn" type="button" aria-label="Open Active Timers in a separate window" title="Open Active Timers in a separate window">↗</button>
+                  </div>
+                  <span id="timerCount" class="small text-secondary-custom">0 active</span>
+                </div>
+
+                <div class="activity-tabs" role="tablist" aria-label="Activity views">
+                  <button type="button" role="tab" id="activityTimersTab" class="active" aria-selected="true" aria-controls="activityListPane" data-activity-view="timers">Timers <span></span></button>
+                  <button type="button" role="tab" id="activitySessionsTab" aria-selected="false" tabindex="-1" aria-controls="activityListPane" data-activity-view="sessions">Sessions <span></span></button>
+                  <button type="button" role="tab" id="activityReservedTab" aria-selected="false" tabindex="-1" aria-controls="activityListPane" data-activity-view="reserved">Reserved <span></span></button>
+                  <button type="button" role="tab" id="activityAllTab" aria-selected="false" tabindex="-1" aria-controls="activityListPane" data-activity-view="all">All <span></span></button>
+                </div>
+                <div class="activity-filters">
+                  <select id="activityLab" class="form-select" aria-label="Filter activity by lab"><option value="all">All Labs</option><option value="B">Lab B</option><option value="C">Lab C</option></select>
+                  <select id="activitySort" class="form-select" aria-label="Sort activity"><option value="ending">Ending Soon</option><option value="seat">Seat Order</option><option value="newest">Newest First</option></select>
+                </div>
+                <div id="activityListPane" role="tabpanel" aria-labelledby="activityTimersTab" tabindex="0" class="activity-scroll"><div id="timerList" class="timer-list"></div></div>
+              </section>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel -->
+      <section class="col-12 col-xxl-7">
+        <div class="panel h-100">
+
+          <!-- Lab Map Buttons -->
+          <div class="row g-2 mb-3">
+            <div class="col-12 col-md-6">
+              <button class="btn map-btn active w-100" data-lab="C">⚗ Lab C Map</button>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <button class="btn map-btn purple w-100" data-lab="B">⚗ Lab B Map</button>
+            </div>
+          </div>
+
+          <!-- Map -->
+          <section class="app-card map-card">
+            <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-2 mb-3">
+              <h2 id="mapTitle" class="mb-0">Lab C</h2>
+
+              <div class="map-key" id="mapKey">
+                <button type="button" id="mapKeyButton" class="btn btn-sound" aria-expanded="false" aria-controls="mapKeyPopover"><i data-lucide="info" aria-hidden="true"></i>Key</button>
+                <section id="mapKeyPopover" class="map-key-popover" aria-label="Map color key" hidden>
+                <h3>Seat Colors</h3>
+                <div class="legend">
+                <span><i class="status-dot green"></i>15+ min</span>
+                <span><i class="status-dot orange"></i>5-15 min</span>
+                <span><i class="status-dot red"></i>Under 5 min</span>
+                <span><i class="status-dot blue"></i>Occupied</span>
+                <span><i class="status-dot purple-dot"></i>Reserved</span>
+                <span><i class="status-dot ads-dot"></i>ADS</span>
+                <span><i class="status-dot misconduct-dot"></i>Misconduct</span>
+                <span><i class="status-dot gray"></i>Empty</span>
+                <span><i class="status-dot broken-dot"></i>Broken</span>
+                </div>
+                <h3>Camera Coverage</h3>
+                <div class="camera-legend">
+                  <span><i class="camera-dot green"></i>Full View</span>
+                  <span><i class="camera-dot orange"></i>Partial View</span>
+                  <span><i class="camera-dot red"></i>Blind Spot</span>
+                </div>
+                </section>
+              </div>
+            </div>
+
+            <div class="room">
+  <div class="door-marker"></div>
+  <div id="seatGrid" class="seat-grid"></div>
+</div>
+
+          </section>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3 mt-3">
+      <div>
+        <div id="onlineStaff" class="online-staff">
+          <button id="connectedUsers" type="button" class="online-staff-trigger" aria-expanded="false" aria-controls="onlineStaffPopover"><span class="online-staff-dot" aria-hidden="true"></span><span class="online-staff-count">0 Online</span></button>
+          <section id="onlineStaffPopover" class="online-staff-popover" aria-label="Connected staff" hidden><h3>Connected Staff</h3><ul></ul></section>
+        </div>
+        <span class="d-block text-secondary-custom">All timers are synced in real-time</span>
+      </div>
+
+      <p class="mb-0 text-center">Harper Testing Center – Timer Dashboard</p>
+      <p class="mb-0 text-center">WebApp Made by Darren Bergman</p>
+      <p class="mb-0 text-center">Version <span class="app-version">Loading...</span></p>
+      <button id="clearAllBtn" class="btn btn-danger-outline">
+        🗑 Clear All Timers
+      </button>
+    </footer>
+  </div>
+
+  <audio id="timerSound" src="../assets/audio/Alarm09.wav" preload="auto"></audio>
+
+  <div class="modal fade" id="alarmModal" tabindex="-1" aria-labelledby="alarmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="alarmModalLabel">Timer Complete</h2>
+      </div>
+
+      <div class="modal-body">
+        <p id="alarmMessage" class="mb-0">A timer has finished.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button id="dismissAlarmBtn" type="button" class="btn btn-primary-custom" data-bs-dismiss="modal">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="seatConflictModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+
+      <div class="modal-header">
+        <h2 class="modal-title">Seat Already Occupied</h2>
+      </div>
+
+      <div class="modal-body">
+        <p id="seatConflictMessage" class="mb-0"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          id="cancelSeatConflictBtn"
+          type="button"
+          class="btn btn-secondary"
+          data-bs-dismiss="modal"
+        >
+          Cancel
+        </button>
+
+        <button
+          id="confirmSeatConflictBtn"
+          type="button"
+          class="btn btn-primary-custom"
+        >
+          Replace Timer
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Deleting Timers -->
+<div class="modal fade" id="deleteTimerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Delete Timer</h2>
+      </div>
+
+      <div class="modal-body">
+        <p id="deleteTimerMessage" class="mb-0"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+        <button id="confirmDeleteTimerBtn" type="button" class="btn btn-primary-custom">
+          Delete Timer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Calculator Return Check -->
+<div class="modal fade" id="calculatorReturnModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Calculator Return Check</h2>
+      </div>
+
+      <div class="modal-body">
+        <p id="calculatorReturnMessage" class="mb-0"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+        <button id="confirmCalculatorReturnBtn" type="button" class="btn btn-primary-custom">
+          Calculator Returned
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for General Info/Errors -->
+<div class="modal fade" id="infoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Notice</h2>
+      </div>
+
+      <div class="modal-body">
+        <p id="infoModalMessage" class="mb-0"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-primary-custom"
+          data-bs-dismiss="modal"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Help/Instructions -->
+<div class="modal fade" id="helpModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Testing Center Dashboard Help</h2>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body help-content">
+
+  <ul class="nav nav-pills app-tabs mb-3" role="tablist">
+
+    <li class="nav-item flex-fill">
+      <button
+        class="nav-link active w-100"
+        data-bs-toggle="pill"
+        data-bs-target="#helpMarkdownPane"
+        type="button">
+        Help
+      </button>
+    </li>
+
+    <li class="nav-item flex-fill">
+      <button
+        class="nav-link w-100"
+        data-bs-toggle="pill"
+        data-bs-target="#changelogMarkdownPane"
+        type="button">
+        Changelog
+      </button>
+    </li>
+
+  </ul>
+
+  <div class="tab-content">
+   <button
+  id="helpBackToTopBtn"
+  class="help-back-to-top"
+  type="button"
+  title="Back to Top"
+>
+  ↑
+</button>
+
+    <div
+      class="tab-pane fade show active"
+      id="helpMarkdownPane">
+
+      <div id="helpContent">
+        Loading help...
+      </div>
+
+    </div>
+
+    <div
+      class="tab-pane fade"
+      id="changelogMarkdownPane">
+
+      <div id="changeLogContent">
+        Loading changelog...
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Admin Unlock -->
+<div class="modal fade" id="adminUnlockModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Admin Unlock</h2>
+      </div>
+
+      <div class="modal-body">
+        <p>Enter admin password to manage history.</p>
+
+        <input
+          id="adminPasswordInput"
+          type="password"
+          class="form-control"
+          placeholder="Admin password"
+        />
+
+        <p id="adminPasswordError" class="password-error"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+        <button id="adminUnlockBtn" type="button" class="btn btn-primary-custom">
+          Unlock
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteHistoryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Delete History Item</h2>
+      </div>
+
+      <div class="modal-body">
+        <p id="deleteHistoryMessage" class="mb-0"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+        <button id="confirmDeleteHistoryBtn" type="button" class="btn btn-primary-custom">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Editing Timers -->
+ <div class="modal fade" id="editTimerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Edit Timer</h2>
+      </div>
+
+      <div class="modal-body">
+        <p class="text-secondary-custom mb-3">
+          Timer must stay paused after editing.
+        </p>
+
+        <div class="row g-3">
+          <div class="col-12 col-sm-4">
+            <label for="editLabInput" class="form-label">Lab</label>
+            <select id="editLabInput" class="form-select">
+              <option value="C">Lab C</option>
+              <option value="B">Lab B</option>
+            </select>
+          </div>
+
+          <div class="col-12 col-sm-4">
+            <label for="editSeatInput" class="form-label">Seat</label>
+            <input id="editSeatInput" class="form-control" type="text" maxlength="3" />
+          </div>
+
+          <div class="col-12 col-sm-4">
+            <label for="editStudentInput" class="form-label">Student</label>
+            <input id="editStudentInput" class="form-control" type="text" maxlength="64" />
+          </div>
+
+          <div class="col-12">
+            <label for="editTestInput" class="form-label">Instructor</label>
+            <div class="instructor-autocomplete">
+              <input id="editTestInput" class="form-control" type="text" maxlength="64" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="editTestInputSuggestions" />
+              <ul id="editTestInputSuggestions" class="instructor-suggestions" role="listbox" hidden></ul>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <label for="editHoursInput" class="form-label">Hours</label>
+            <input id="editHoursInput" class="form-control" type="number" min="0" />
+          </div>
+
+          <div class="col-6">
+            <label for="editMinutesInput" class="form-label">Minutes</label>
+            <input id="editMinutesInput" class="form-control" type="number" min="0" />
+          </div>
+        </div>
+
+          <div class="col-12">
+          <label class="form-label d-block" data-tooltip="Calculator borrowed" tabindex="0">Calculator</label>
+
+          <label class="form-switch-control calculator-switch">
+            <input type="checkbox" name="editCalculatorBorrowed" role="switch" aria-label="Calculator borrowed" />
+            <span class="form-switch-track">
+              <span class="form-switch-thumb"></span>
+              <span class="form-switch-off">No</span>
+              <span class="form-switch-on">Yes</span>
+            </span>
+          </label>
+        </div>
+
+        <label for="editSecondsInput" class="form-label mt-2">Seconds</label><input id="editSecondsInput" class="form-control" type="number" min="0" max="59" value="0" />
+        <p id="editTimerError" class="password-error"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+        <button id="saveEditTimerBtn" type="button" class="btn btn-primary-custom">
+          Save Timer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Quick Add From Seat Map -->
+<div class="modal fade" id="seatQuickAddModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Add From Seat</h2>
+      </div>
+
+      <div class="modal-body">
+        <p class="text-secondary-custom mb-3">
+          Selected seat is prefilled from the map.
+        </p>
+        <div class="form-mode-toggle mb-3">
+        <button id="quickSeatTimerModeBtn" class="btn form-mode-btn active" type="button">
+          Add Timer
+        </button>
+
+        <button id="quickSeatStatusModeBtn" class="btn form-mode-btn" type="button">
+          Add Session
+        </button>
+      </div>
+
+        <div class="row g-3">
+  <div class="col-12 col-sm-4">
+    <label for="quickSeatLabInput" class="form-label">Lab</label>
+    <select id="quickSeatLabInput" class="form-select" disabled>
+      <option value="C">Lab C</option>
+      <option value="B">Lab B</option>
+    </select>
+  </div>
+
+  <div class="col-12 col-sm-4">
+    <label for="quickSeatSeatInput" class="form-label">Seat</label>
+    <input id="quickSeatSeatInput" class="form-control" type="text" maxlength="3" disabled />
+  </div>
+
+  <div class="col-12 col-sm-4">
+    <label for="quickSeatStudentInput" class="form-label">Student</label>
+    <input id="quickSeatStudentInput" class="form-control" type="text" placeholder="John" maxlength="12" />
+  </div>
+</div>
+
+<div id="quickSeatTimerFields" class="row g-3 mt-1">
+  <div class="col-12">
+    <label for="quickSeatTestInput" class="form-label">Instructor</label>
+    <div class="instructor-autocomplete">
+    <input id="quickSeatTestInput" class="form-control" type="text" placeholder="Search or type last name" maxlength="64" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quickSeatTestInputSuggestions" />
+      <ul id="quickSeatTestInputSuggestions" class="instructor-suggestions" role="listbox" hidden></ul>
+    </div>
+  </div>
+
+  <div class="col-6">
+    <label for="quickSeatHoursInput" class="form-label">Hours</label>
+    <input id="quickSeatHoursInput" class="form-control" type="number" min="0" placeholder="2" />
+  </div>
+
+  <div class="col-6">
+    <label for="quickSeatMinutesInput" class="form-label">Minutes</label>
+    <input id="quickSeatMinutesInput" class="form-control" type="number" min="0" placeholder="30" />
+  </div>
+
+  <div id="quickCalculatorBorrowedField" class="col-12">
+  <label class="form-label d-block" data-tooltip="Calculator borrowed" tabindex="0">Calculator</label>
+
+  <label class="form-switch-control calculator-switch">
+    <input type="checkbox" name="quickCalculatorBorrowed" role="switch" aria-label="Calculator borrowed" />
+    <span class="form-switch-track">
+      <span class="form-switch-thumb"></span>
+      <span class="form-switch-off">No</span>
+      <span class="form-switch-on">Yes</span>
+    </span>
+  </label>
+</div>
+</div>
+
+        <div id="quickSeatStatusFields" class="row g-3 mt-2 d-none">
+  <div class="col-12 col-sm-6">
+    <label for="quickSeatStatusInput" class="form-label d-block">Seat Status</label>
+    <label class="form-switch-control status-switch">
+      <input id="quickSeatStatusInput" type="checkbox" role="switch" aria-label="Reserved seat status" />
+      <span class="form-switch-track">
+        <span class="form-switch-thumb"></span>
+        <span class="form-switch-off">Occupied</span>
+        <span class="form-switch-on">Reserved</span>
+      </span>
+    </label>
+  </div>
+
+  <div class="col-12 col-sm-6">
+    <label for="quickSeatTestTypeInput" class="form-label">Test Type</label>
+    <select id="quickSeatTestTypeInput" class="form-select">
+      <option value="CNA">CNA</option>
+      <option value="GED">GED</option>
+      <option value="TEAS">TEAS</option>
+      <option value="CLEP">CLEP</option>
+      <option value="Placement">Placement</option>
+      <option value="HonorLock">HonorLock</option>
+      <option value="Blackboard">Blackboard</option>
+      <option value="Untimed">Untimed</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+
+  <div id="quickSeatStatusCalculatorBorrowedField" class="col-12 d-none">
+  <label class="form-label d-block" data-tooltip="Calculator borrowed" tabindex="0">Calculator</label>
+
+  <label class="form-switch-control calculator-switch">
+    <input type="checkbox" name="quickSeatStatusCalculatorBorrowed" role="switch" aria-label="Calculator borrowed" />
+    <span class="form-switch-track">
+      <span class="form-switch-thumb"></span>
+      <span class="form-switch-off">No</span>
+      <span class="form-switch-on">Yes</span>
+    </span>
+  </label>
+</div>
+
+</div>
+
+        <div id="quickSessionInstructorField" class="d-none mt-3"><label class="form-label" for="quickSessionInstructorInput">Instructor</label><select id="quickSessionInstructorInput" class="form-select"></select></div>
+        <p id="quickSeatClaimStatus" class="text-secondary-custom small" role="status"></p>
+        <p id="quickSeatError" class="password-error" role="alert"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+        <button id="saveQuickSeatTimerBtn" type="button" class="btn btn-primary-custom">
+          Add Timer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Clearing All Timers -->
+<div class="modal fade" id="clearAllTimersModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Clear All Timers</h2>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-0">
+          Clear all active timers?
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-bs-dismiss="modal"
+        >
+          Cancel
+        </button>
+
+        <button
+          id="confirmClearAllTimersBtn"
+          type="button"
+          class="btn btn-primary-custom"
+        >
+          Clear All
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Setting Seat Flags (ADS/Misconduct) -->
+<div class="modal fade" id="flagModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Set Seat Flag</h2>
+      </div>
+
+      <div class="modal-body">
+        <p id="flagModalMessage" class="text-secondary-custom mb-3">
+          Select a flag for this seat.
+        </p>
+
+        <select id="flagSelectInput" class="form-select">
+          <option value="none">None</option>
+          <option value="ADS">ADS</option>
+          <option value="Misconduct">Misconduct</option>
+          <option value="Broken">Broken</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+        <button id="saveFlagBtn" type="button" class="btn btn-primary-custom">
+          Save Flag
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Enabling Startup Sound -->
+<div class="modal fade" id="startupSoundModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Enable Alarm Sound</h2>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-2">
+          Before using this workstation, click <strong>Enable Sound</strong> to allow alarm audio to play when timers finish.
+        </p>
+
+        <p class="text-secondary-custom mb-0">
+          Browsers require this click before alarm audio can play. You only need to do this once per workstation session that plays alarm audio.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          id="dismissStartupSoundBtn"
+          type="button"
+          class="btn btn-primary-custom"
+          data-bs-dismiss="modal"
+        >
+          Enable Sound
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Staff Check-In -->
+<div
+  class="modal fade"
+  id="staffCheckInModal"
+  tabindex="-1"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Staff Check-In</h2>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-2">
+          Select who is using this workstation.
+        </p>
+
+        <div id="staffNameButtons" class="staff-name-grid mt-3"></div>
+
+        <p id="staffCheckInError" class="password-error"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Announcement Modal -->
+<div
+  class="modal fade"
+  id="announcementModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content alarm-modal">
+
+      <div class="modal-header">
+        <h2 class="modal-title">
+          Announcement
+        </h2>
+      </div>
+
+      <div class="modal-body">
+
+        <label class="form-label">
+          Announcement
+        </label>
+
+        <textarea
+          id="announcementTextInput"
+          class="form-control"
+          rows="4"
+        ></textarea>
+
+        <div class="markdown-helper mt-2">
+  <strong>Markdown help:</strong>
+  <code>[link text](https://example.com)</code>
+  <code>[changelog](#changelog)</code>
+  <code>**bold text**</code>
+</div>
+
+        <label class="form-label mt-3">
+          Priority
+        </label>
+
+        <select
+          id="announcementPriorityInput"
+          class="form-select"
+        >
+          <option value="info">Info</option>
+          <option value="success">Success</option>
+          <option value="warning">Warning</option>
+          <option value="critical">Critical</option>
+        </select>
+
+        <label class="form-label mt-3">
+          Expiration
+        </label>
+
+        <input
+          id="announcementExpirationInput"
+          type="datetime-local"
+          class="form-control"
+        />
+
+      </div>
+
+      <div class="modal-footer">
+        <button
+          id="saveAnnouncementBtn"
+          class="btn btn-primary-custom"
+        >
+          Save
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Dashboard quick actions -->
+<div class="modal fade" id="quickActionModal" tabindex="-1" aria-labelledby="quickActionTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content alarm-modal">
+      <div class="modal-header">
+        <h2 id="quickActionTitle" class="modal-title">Add</h2>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form data-action-form="instructor" class="d-none">
+          <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label" for="actionFirstName">First Name</label><input id="actionFirstName" name="firstName" class="form-control" type="text" required></div>
+            <div class="col-sm-6"><label class="form-label" for="actionLastName">Last Name</label><input id="actionLastName" name="lastName" class="form-control" type="text" required></div>
+            <div class="col-12"><label class="form-label" for="actionDepartment">Department</label><input id="actionDepartment" name="department" class="form-control" type="text" required></div>
+            <div class="col-sm-6"><label class="form-label" for="actionCode">Code</label><input id="actionCode" name="code" class="form-control" type="text"></div>
+            <div class="col-sm-6"><label class="form-label" for="actionExtension">Extension</label><input id="actionExtension" name="extension" class="form-control" type="text"></div>
+            <div class="col-12"><label class="form-label" for="actionAlternatePhone">Alternate Phone</label><input id="actionAlternatePhone" name="alternatePhone" class="form-control" type="text"></div>
+          </div>
+          <p class="password-error mt-2" role="alert" data-action-error></p>
+          <button class="btn btn-primary-custom mt-3" type="submit">Add Instructor</button>
+        </form>
+        <form data-action-form="resource" class="d-none">
+          <label class="form-label" for="actionResourceTitle">Title</label><input id="actionResourceTitle" name="title" class="form-control" type="text" required>
+          <label class="form-label mt-3" for="actionResourceUrl">URL</label><input id="actionResourceUrl" name="url" class="form-control" type="url" required>
+          <label class="form-label mt-3" for="actionResourceCategory">Category</label><input id="actionResourceCategory" name="category" class="form-control" type="text">
+          <label class="form-label mt-3" for="actionResourceDescription">Description Optional</label><textarea id="actionResourceDescription" name="description" class="form-control" rows="3"></textarea>
+          <p class="password-error mt-2" role="alert" data-action-error></p>
+          <button class="btn btn-primary-custom mt-3" type="submit">Add Resource</button>
+        </form>
+        <form data-action-form="guide" class="d-none">
+          <label class="form-label" for="actionGuideTitle">Title</label><input id="actionGuideTitle" name="title" class="form-control" type="text" required>
+          <label class="form-label mt-3" for="actionGuideCategory">Category</label><input id="actionGuideCategory" name="category" class="form-control" type="text">
+          <label class="form-label mt-3" for="actionGuideContent">Guide Content Markdown</label><textarea id="actionGuideContent" name="content" class="form-control" rows="10" required></textarea>
+          <div class="markdown-helper mt-2"><strong>Markdown help:</strong> <code>[link text](https://example.com)</code> <code>**bold text**</code></div>
+          <p class="password-error mt-2" role="alert" data-action-error></p>
+          <button class="btn btn-primary-custom mt-3" type="submit">Add Guide</button>
+        </form>
+        <form data-action-form="faq" class="d-none">
+          <label class="form-label" for="actionFaqQuestion">Question</label><input id="actionFaqQuestion" name="question" class="form-control" type="text" required>
+          <label class="form-label mt-3" for="actionFaqCategory">Category</label><input id="actionFaqCategory" name="category" class="form-control" type="text">
+          <label class="form-label mt-3" for="actionFaqAnswer">Answer</label><textarea id="actionFaqAnswer" name="answer" class="form-control" rows="8" required></textarea>
+          <p class="password-error mt-2" role="alert" data-action-error></p>
+          <button class="btn btn-primary-custom mt-3" type="submit">Add FAQ</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div class="modal fade" id="editSessionModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content alarm-modal">
+    <div class="modal-header"><h2 class="modal-title">Edit Session</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <div class="col-4"><label class="form-label" for="editSessionLabInput">Lab</label><select id="editSessionLabInput" class="form-select"><option value="C">Lab C</option><option value="B">Lab B</option></select></div>
+      <div class="col-4"><label class="form-label" for="editSessionSeatInput">Seat</label><input id="editSessionSeatInput" class="form-control" maxlength="3" /></div>
+      <div class="col-4"><label class="form-label" for="editSessionStudentInput">Student</label><input id="editSessionStudentInput" class="form-control" maxlength="64" /></div>
+      <div class="col-6"><label class="form-label d-block">Seat Status</label><label class="form-switch-control status-switch"><input id="editSessionStatusInput" type="checkbox" role="switch" aria-label="Reserved seat status" /><span class="form-switch-track"><span class="form-switch-thumb"></span><span class="form-switch-off">Occupied</span><span class="form-switch-on">Reserved</span></span></label></div>
+      <div class="col-6"><label class="form-label" for="editSessionTypeInput">Test Type</label><select id="editSessionTypeInput" class="form-select"><option>CNA</option><option>GED</option><option>TEAS</option><option>CLEP</option><option>Placement</option><option>HonorLock</option><option>Blackboard</option><option>Untimed</option><option>Other</option></select></div>
+      <div id="editSessionInstructorField" class="col-12 d-none"><label class="form-label" for="editSessionInstructorInput">Instructor</label><select id="editSessionInstructorInput" class="form-select"></select></div>
+      <div id="editSessionCalculatorField" class="col-12 d-none"><label class="form-label d-block" data-tooltip="Calculator borrowed" tabindex="0">Calculator</label><label class="form-switch-control calculator-switch"><input type="checkbox" name="editSessionCalculatorBorrowed" role="switch" aria-label="Calculator borrowed" /><span class="form-switch-track"><span class="form-switch-thumb"></span><span class="form-switch-off">No</span><span class="form-switch-on">Yes</span></span></label></div>
+    </div><p id="editSessionError" role="alert" class="password-error mt-3"></p></div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" id="saveEditSessionBtn" class="btn btn-primary-custom">Save Session</button></div>
+  </div></div></div>
+  <!-- Bootstrap JS -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- App JS -->
+  <script type="module" src="../assets/demo-dist/app-SXLDG6UL.js"></script>
+</body>
+</html>
