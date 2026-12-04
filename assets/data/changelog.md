@@ -1,3 +1,7 @@
+# Version 3.1.1 - December 4, 2026
+
+Fixed page scrolling becoming unresponsive when the pointer is over the activity list. Scrolling now passes through to the page when the list reaches its top or bottom, or when its contents fit without scrolling. Longer activity lists retain their independent scrolling behavior.
+
 # Version 3.1.0 - December 4, 2026
 
 Version 3.1.0 improves high-volume testing workflows with a reorganized activity panel, a dedicated History page, expanded profile customization and an isolated IT evaluation environment. This release also addresses input validation and interaction delays while preserving existing timer behavior and access permissions.

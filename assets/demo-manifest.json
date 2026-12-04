@@ -1,16 +1,16 @@
 {
-  "version": "3.1.0",
+  "version": "3.1.1",
   "entries": {
-    "assets/js/metrics.js": "assets/demo-dist/metrics-QM6ABSYM.js",
-    "assets/js/history.js": "assets/demo-dist/history-A2RAGBMT.js",
-    "assets/js/app.js": "assets/demo-dist/app-SXLDG6UL.js",
-    "assets/js/admin.js": "assets/demo-dist/admin-ETBHHXI3.js",
-    "assets/js/active-timers.js": "assets/demo-dist/active-timers-RJKU3AVG.js",
-    "assets/js/global-alarm.js": "assets/demo-dist/global-alarm-26OA3ING.js",
-    "assets/js/directory.js": "assets/demo-dist/directory-YACM4MHG.js",
-    "assets/js/resources.js": "assets/demo-dist/resources-CL4QSHN3.js",
-    "assets/js/guides.js": "assets/demo-dist/guides-R6TKMAB4.js",
-    "assets/js/faq.js": "assets/demo-dist/faq-UUVIYPGZ.js"
+    "assets/js/metrics.js": "assets/demo-dist/metrics-B3CJS25J.js",
+    "assets/js/history.js": "assets/demo-dist/history-XSSFPEUC.js",
+    "assets/js/app.js": "assets/demo-dist/app-XWQQLTNA.js",
+    "assets/js/admin.js": "assets/demo-dist/admin-AHO4M54N.js",
+    "assets/js/active-timers.js": "assets/demo-dist/active-timers-BJJYGPVZ.js",
+    "assets/js/global-alarm.js": "assets/demo-dist/global-alarm-6EKN22G2.js",
+    "assets/js/directory.js": "assets/demo-dist/directory-EM5UNOGS.js",
+    "assets/js/resources.js": "assets/demo-dist/resources-4G4ZN34X.js",
+    "assets/js/guides.js": "assets/demo-dist/guides-5NFWNM37.js",
+    "assets/js/faq.js": "assets/demo-dist/faq-76BORQ5X.js"
   },
   "inputs": [
     "assets/js/update-check.mjs",

@@ -1,4 +1,4 @@
-export const APP_VERSION = "3.1.0";
+export const APP_VERSION = "3.1.1";
 
 export function getUpdateUrl(currentUrl, version, now = Date.now()) {
   const url = new URL(currentUrl);

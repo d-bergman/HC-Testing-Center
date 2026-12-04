@@ -154,7 +154,7 @@ html[data-theme="winter"] .activity-tabs button.active { background: #5a50c9; }
 .activity-filters { display: flex; gap: 10px; margin-bottom: 12px; flex-shrink: 0; }
 .activity-filters select { flex: 1; min-width: 0; font-size: 14px; }
 .dashboard-workspace + .footer { margin-top: 16px !important; margin-bottom: 0; }
-.activity-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-color: #52647d #111a28; scrollbar-width: thin; min-height: 160px; max-height: 65vh; }
+.activity-scroll { overflow-y: auto; overscroll-behavior: auto; scrollbar-gutter: stable; scrollbar-color: #52647d #111a28; scrollbar-width: thin; min-height: 160px; max-height: 65vh; }
 .activity-panel #mainTabs, .activity-panel .manual-entry,
 .activity-section > .d-flex, .activity-tabs, .activity-filters {
   margin-right: var(--activity-scrollbar-width, 10px);

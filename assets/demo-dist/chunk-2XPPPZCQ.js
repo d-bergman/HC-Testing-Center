@@ -1,0 +1,1 @@
+import{i as e,r as n,w as o}from"./chunk-AHEL6VAX.js";async function d(a,p,u){try{await n(e(a,`${p}/${u}`),t=>t?{...t,openCount:(Number(t.openCount)||0)+1,lastOpenedAtMs:Date.now(),lastOpenedAt:new Date().toISOString()}:void 0,{applyLocally:!1})}catch{o("The page opened, but its usage count could not be updated.",!0)}}export{d as a};
