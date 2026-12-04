@@ -186,3 +186,9 @@ The TC Dash Controller extension adds workstation audio ducking, Quick Add tools
 The extension is optional. The dashboard works normally without it.
 
 [Download TC Dash Controller Extension](assets/downloads/tc-dash-controller-v3.0.0.zip)
+
+# Motion Preferences
+
+My Profile also includes Lab seat colors. Standard uses stronger metallic colors; Tinted softens timers and any ADS-flagged card. Other sessions always retain their standard colors. This preference affects only your view and does not change seat status or other employees' preferences.
+
+My Profile includes a Motion setting. System Default follows the operating system/browser accessibility preference. Reduced Motion keeps selection outlines static, stops falling snow and leaves, and minimizes decorative transitions. It does not pause timers or disable alarms.

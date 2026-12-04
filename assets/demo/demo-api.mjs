@@ -18,7 +18,8 @@ export async function dashboardAction(action, input = {}) {
   }
   if (action === "savePreferences") {
     if (!THEMES.includes(input.theme)) throw new Error("Choose a valid theme.");
-    writeDemo(`users/${REVIEWER_UID}`, { ...readDemo(`users/${REVIEWER_UID}`), theme: input.theme, avatar: input.avatar || "initials" }); return {};
+    const profile = readDemo(`users/${REVIEWER_UID}`);
+    writeDemo(`users/${REVIEWER_UID}`, { ...profile, theme: input.theme, avatar: input.avatar || 'clipboard', motion: (input.motion ?? profile.motion) === 'reduced' ? 'reduced' : 'system', seatStyle: (input.seatStyle ?? profile.seatStyle) === 'tinted' ? 'tinted' : 'standard' }); return {};
   }
   if (action === "saveDisplaySettings") {
     const names = String(input.untimedInstructors || "").split(/[,\n]/).map(name => name.trim()).filter(Boolean);

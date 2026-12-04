@@ -25,7 +25,7 @@ export function requireSession() {
     ribbon.innerHTML = '<strong>IT Demo</strong> Sample data only · Resets on reload <label>Theme <select aria-label="Demo theme"><option value="default">Default</option><option value="auto">Auto</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option></select></label><a href="admin.html">Administration</a><button type="button" class="btn btn-sound">Reset Demo</button><a href="../index.html">Exit Demo</a>';
     ribbon.querySelector('select').addEventListener('change', event => { document.documentElement.dataset.theme = resolveTheme(event.target.value); });
     ribbon.querySelector('button').addEventListener('click', () => location.reload()); document.body.prepend(ribbon);
-    onValue(ref(db, `users/${demoProfile.uid}`), snapshot => { currentProfile = { ...demoProfile, ...snapshot.val() }; document.documentElement.dataset.theme = resolveTheme(currentProfile.theme); });
+    onValue(ref(db, `users/${demoProfile.uid}`), snapshot => { currentProfile = { ...demoProfile, ...snapshot.val() }; document.documentElement.dataset.theme = resolveTheme(currentProfile.theme); document.documentElement.dataset.motion = currentProfile.motion === 'reduced' ? 'reduced' : 'system'; document.documentElement.dataset.seatStyle = currentProfile.seatStyle === 'tinted' ? 'tinted' : 'standard'; });
     onValue(ref(db, 'settings'), snapshot => { displaySettings = snapshot.val(); });
     const menu = document.getElementById('appSidebar');
     if (menu && !menu.querySelector('a[href="history.html"]')) {

@@ -13,8 +13,8 @@
   />
 
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="../assets/css/main.css?v=3.1.1" />
-  <link rel="stylesheet" href="../assets/css/session.css?v=3.1.1" />
+  <link rel="stylesheet" href="../assets/css/main.css?v=3.2.0" />
+  <link rel="stylesheet" href="../assets/css/session.css?v=3.2.0" />
   <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
 </head>
 
@@ -690,14 +690,18 @@
             </div>
           </div>
 
-          <div class="col-6">
+          <div class="col-4 edit-duration-field">
             <label for="editHoursInput" class="form-label">Hours</label>
             <input id="editHoursInput" class="form-control" type="number" min="0" />
           </div>
 
-          <div class="col-6">
+          <div class="col-4 edit-duration-field">
             <label for="editMinutesInput" class="form-label">Minutes</label>
             <input id="editMinutesInput" class="form-control" type="number" min="0" />
+          </div>
+          <div class="col-4 edit-duration-field">
+            <label for="editSecondsInput" class="form-label">Seconds</label>
+            <input id="editSecondsInput" class="form-control" type="number" min="0" max="59" value="0" />
           </div>
         </div>
 
@@ -714,7 +718,6 @@
           </label>
         </div>
 
-        <label for="editSecondsInput" class="form-label mt-2">Seconds</label><input id="editSecondsInput" class="form-control" type="number" min="0" max="59" value="0" />
         <p id="editTimerError" class="password-error"></p>
       </div>
 
@@ -1138,6 +1141,6 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <!-- App JS -->
-  <script type="module" src="../assets/demo-dist/app-XWQQLTNA.js"></script>
+  <script type="module" src="../assets/demo-dist/app-QQKFFX33.js"></script>
 </body>
 </html>

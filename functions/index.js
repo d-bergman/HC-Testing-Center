@@ -165,7 +165,9 @@ export const dashboardApi = onRequest({
     if (action === "savePreferences") {
       if (!THEMES.includes(data.theme)) throw new DomainError("Choose a valid theme.");
       const avatar = normalizeProfileIcon(data.avatar);
-      await db.ref(`users/${actor.uid}`).update({ theme: data.theme, avatar });
+      const motion = (data.motion ?? actor.motion) === 'reduced' ? 'reduced' : 'system';
+      const seatStyle = (data.seatStyle ?? actor.seatStyle) === 'tinted' ? 'tinted' : 'standard';
+      await db.ref(`users/${actor.uid}`).update({ theme: data.theme, avatar, motion, seatStyle });
       response.json({}); return;
     }
     const operationId = randomUUID();

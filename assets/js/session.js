@@ -32,6 +32,8 @@ export function hasRole(minimum) {
 export function refreshIcons(root = document) { createIcons({ icons, root, attrs: { "aria-hidden": "true" } }); }
 
 function applyTheme() {
+  document.documentElement.dataset.motion = currentProfile?.motion === 'reduced' ? 'reduced' : 'system';
+  document.documentElement.dataset.seatStyle = currentProfile?.seatStyle === 'tinted' ? 'tinted' : 'standard';
   const popout = document.body.classList.contains("timer-window-body");
   const selection = popout ? displaySettings.displayTheme || "default" : currentProfile?.theme || "default";
   document.documentElement.dataset.theme = resolveTheme(selection);
@@ -113,6 +115,8 @@ function mountAccountCorner() {
     <div class="modal-header"><h2 class="modal-title">My Profile</h2><button class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div>
     <form id="accountPreferencesForm"><div class="modal-body"><p id="accountProfileDetail" class="text-secondary-custom"></p>
       <label for="accountTheme" class="form-label">Theme</label><select id="accountTheme" class="form-select"><option value="auto">Auto</option><option value="default">Default</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option></select>
+      <label for="accountMotion" class="form-label mt-3">Motion</label><select id="accountMotion" class="form-select"><option value="system">System Default</option><option value="reduced">Reduced Motion</option></select>
+      <label for="accountSeatStyle" class="form-label mt-3">Lab seat colors</label><select id="accountSeatStyle" class="form-select"><option value="standard">Standard</option><option value="tinted">Tinted</option></select>
       <label for="accountAvatarPicker" class="form-label mt-3">Profile icon</label>
       <input id="accountAvatar" type="hidden" />
       <div class="dropdown profile-icon-picker"><button id="accountAvatarPicker" type="button" class="form-select profile-icon-selected" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="menu"></button>
@@ -141,6 +145,8 @@ function mountAccountCorner() {
   document.getElementById("accountPreferencesBtn").addEventListener("click", () => {
     document.getElementById("accountProfileDetail").textContent = `${currentProfile.name} - ${currentProfile.role}`;
     document.getElementById("accountTheme").value = currentProfile.theme || "default";
+    document.getElementById("accountMotion").value = currentProfile.motion === 'reduced' ? 'reduced' : 'system';
+    document.getElementById("accountSeatStyle").value = currentProfile.seatStyle === 'tinted' ? 'tinted' : 'standard';
     showIconSelection(currentProfile.avatar);
     document.getElementById("accountPreferencesError").textContent = "";
     instance.show();
@@ -148,7 +154,7 @@ function mountAccountCorner() {
   document.getElementById("accountPreferencesForm").addEventListener("submit", event => {
     event.preventDefault();
     pending(event.currentTarget.querySelector('[type="submit"]'), async () => {
-      await dashboardAction("savePreferences", { theme: document.getElementById("accountTheme").value, avatar: document.getElementById("accountAvatar").value });
+      await dashboardAction("savePreferences", { theme: document.getElementById("accountTheme").value, avatar: document.getElementById("accountAvatar").value, motion: document.getElementById("accountMotion").value, seatStyle: document.getElementById("accountSeatStyle").value });
       instance.hide();
     }, document.getElementById("accountPreferencesError"));
   });

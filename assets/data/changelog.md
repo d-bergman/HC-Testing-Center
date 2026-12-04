@@ -1,3 +1,27 @@
+# Version 3.2.0 - December 4, 2026
+
+Version 3.2.0 refreshes the lab map with metallic seat cards and introduces personal display preferences without changing timer or session workflows.
+
+## Lab Map
+
+Seat cards now use brushed-metal gradients, subtle diagonal texture and thick colored status edges against the familiar light map surface. The physical seating arrangement, aisle spacing and original 5px gray map frame are preserved. Timer and empty-seat text remains dark; occupied, reserved and misconduct cards retain white text on deeper finishes. Card palettes are checked for readable text contrast.
+
+Borrowed calculators are identified by a crisp calculator icon. Accommodation flags include a larger, heavier ADS label that remains readable in both display modes. Camera-coverage markers remain separate from timer status colors.
+
+The original responsive student-name sizing is retained. Countdown text returns to 13.6px on desktop and can reduce to 12px in narrower windows. A moving dashed outline identifies seats being selected without changing their dimensions or intercepting mouse input.
+
+## Personal Display Preferences
+
+My Profile now includes Lab seat colors. Standard, the default, uses stronger metallic colors based on the 3.1.0 timer palette. Tinted uses softer versions for timer cards and any ADS-flagged card. Other sessions always retain their standard colors. The selection affects only the signed-in employee's view.
+
+The new Motion preference defaults to System Default and follows the operating system/browser accessibility preference. Reduced Motion keeps selection outlines static, stops seasonal particles and minimizes decorative transitions. Timers and alarms continue to operate normally.
+
+Both preferences are saved with the employee's profile. Updated RTDB validation permits only the supported values and retains existing account permissions.
+
+## Timer Editing
+
+Hours, Minutes and Seconds now appear in that order on one compact row in Edit Timer, with Calculator and ADS controls underneath. Duration validation and paused-timer behavior are unchanged.
+
 # Version 3.1.1 - December 4, 2026
 
 Fixed page scrolling becoming unresponsive when the pointer is over the activity list. Scrolling now passes through to the page when the list reaches its top or bottom, or when its contents fit without scrolling. Longer activity lists retain their independent scrolling behavior.

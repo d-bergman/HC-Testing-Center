@@ -57,12 +57,12 @@ function draw(time) {
 }
 function update() {
   cancelAnimationFrame(frame); previous = 0;
-  const enabled = context && ["winter", "fall"].includes(document.documentElement.dataset.theme) && document.body.dataset.authReady && !reducedMotion.matches && !document.hidden;
+  const enabled = context && ["winter", "fall"].includes(document.documentElement.dataset.theme) && document.body.dataset.authReady && !reducedMotion.matches && document.documentElement.dataset.motion !== 'reduced' && !document.hidden;
   if (!enabled) { canvas.remove(); return; }
   if (!canvas.isConnected) { document.body.appendChild(canvas); resize(); }
   frame = requestAnimationFrame(draw);
 }
-new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-motion"] });
 new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ["data-auth-ready"] });
 document.addEventListener("visibilitychange", update);
 reducedMotion.addEventListener("change", update);

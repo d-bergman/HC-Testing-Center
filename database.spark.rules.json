@@ -33,6 +33,8 @@
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
         ".write": "(auth != null && root.child('users').child(auth.uid).child('active').val() == true && root.child('users').child(auth.uid).child('role').val().matches(/^(Regular|Elevated|Manager|Developer)$/)) && auth.uid == $uid && data.exists() && newData.exists() && newData.child('name').val() == data.child('name').val() && newData.child('email').val() == data.child('email').val() && newData.child('role').val() == data.child('role').val() && newData.child('active').val() == data.child('active').val() && newData.child('uid').val() == data.child('uid').val()",
+        "motion": { ".validate": "newData.isString() && newData.val().matches(/^(system|reduced)$/)" },
+        "seatStyle": { ".validate": "newData.isString() && newData.val().matches(/^(standard|tinted)$/)" },
         "theme": {
           ".validate": "newData.isString() && newData.val().matches(/^(auto|default|winter|spring|summer|fall)$/)"
         },

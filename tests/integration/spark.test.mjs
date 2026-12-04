@@ -77,6 +77,19 @@ test("Spark operations work without HTTP Functions and enforce roles", async () 
     await assertFails(sdk.remove(sdk.ref(db, `history/${historyId}`)));
     assert.equal((await action("getStaffMetrics")).rows[0].total, 2);
     await action("savePreferences", { theme: "auto", avatar: "cat" });
+    assert.equal((await sdk.get(sdk.ref(db, "users/staff/motion"))).val(), 'system');
+    await action('savePreferences', { theme: 'auto', avatar: 'cat', motion: 'reduced' });
+    assert.equal((await sdk.get(sdk.ref(db, 'users/staff/motion'))).val(), 'reduced');
+    await action('savePreferences', { theme: 'winter', avatar: 'cat' });
+    assert.equal((await sdk.get(sdk.ref(db, 'users/staff/motion'))).val(), 'reduced');
+    await assertFails(sdk.set(sdk.ref(db, 'users/staff/motion'), 'invalid'));
+    await assertFails(sdk.set(sdk.ref(db, 'users/manager/motion'), 'reduced'));
+    assert.equal((await sdk.get(sdk.ref(db, 'users/staff/seatStyle'))).val(), 'standard');
+    await action('savePreferences', { theme: 'auto', avatar: 'cat', seatStyle: 'tinted' });
+    await action('savePreferences', { theme: 'winter', avatar: 'cat' });
+    assert.equal((await sdk.get(sdk.ref(db, 'users/staff/seatStyle'))).val(), 'tinted');
+    await assertFails(sdk.set(sdk.ref(db, 'users/staff/seatStyle'), 'invalid'));
+    await assertFails(sdk.set(sdk.ref(db, 'users/manager/seatStyle'), 'tinted'));
     assert.equal((await sdk.get(sdk.ref(db, "users/staff/avatar"))).val(), "cat");
     for (const avatar of ["clipboard", "checklist", "calculator", "graduation", "timer", "alarm", "workstation", "notebook", "study", "pencil", "security", "team"]) {
       await action("savePreferences", { theme: "auto", avatar });

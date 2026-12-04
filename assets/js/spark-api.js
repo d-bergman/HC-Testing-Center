@@ -94,7 +94,9 @@ export async function sparkAction(action, input = {}) {
   if (action === "savePreferences") {
     if (!THEMES.includes(data.theme)) throw new Error("Choose a valid theme.");
     const avatar = normalizeProfileIcon(data.avatar);
-    await update(ref(db, `users/${user.uid}`), { theme: data.theme, avatar }); return {};
+    const motion = (data.motion ?? user.motion) === 'reduced' ? 'reduced' : 'system';
+    const seatStyle = (data.seatStyle ?? user.seatStyle) === 'tinted' ? 'tinted' : 'standard';
+    await update(ref(db, `users/${user.uid}`), { theme: data.theme, avatar, motion, seatStyle }); return {};
   }
   if (action === "saveDisplaySettings") {
     requireRole(user, "Manager");

@@ -1,4 +1,57 @@
 @import url("./tooltips.css");
+#editTimerModal .edit-duration-field { flex: 0 0 100px; width: 100px; }
+#editTimerModal .edit-duration-field .form-control { padding-inline: 10px; }
+/* Brushed-metal surfaces keep highlights restrained behind seat information. */
+.room:has(#seatGrid) { background: #e5e8ee; border: 5px solid #7f8a99; border-radius: 12px; color: #f2f4f8; padding: 20px; }
+#seatGrid .seat { --seat-accent: transparent; --seat-top: #e0e4e9; --seat-bottom: #b9c2cd; background: repeating-linear-gradient(30deg, transparent 0 21px, #5261740a 21px 22px, #ffffff0a 22px 23px, transparent 23px 42px), linear-gradient(145deg, var(--seat-top) 0%, var(--seat-bottom) 34%, var(--seat-top) 58%, var(--seat-bottom) 100%); border: 1px solid #96a1af; border-radius: 6px; color: #0c1420; box-shadow: inset 4px 0 var(--seat-accent), inset 0 1px #ffffff80, 0 2px 3px #18233518; padding: 22px 5px 8px; min-height: 112px; }
+#seatGrid .seat > div:last-child { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#seatGrid .seat .seat-id { color: #172232; font-size: 16px; line-height: 20px; }
+#seatGrid .seat .seat-name { color: #394659; font-size: clamp(0.7rem, 0.85vw, 0.85rem); line-height: 1.1; margin: 0; max-width: 100%; }
+#seatGrid .seat .seat-time { color: #26364d; font-size: clamp(0.75rem, 0.85vw, 0.85rem); line-height: 1.1; margin: 0; }
+#seatGrid .seat .seat-test-type { font-size: 12px; line-height: 15px; }
+#seatGrid .seat.seat-occupied { --seat-accent: #7aaaff; --seat-top: #435d80; --seat-bottom: #30455f; }
+#seatGrid .seat.seat-reserved { --seat-accent: #c39aef; --seat-top: #685078; --seat-bottom: #4b3b5b; }
+#seatGrid .seat.active-green { --seat-accent: #176b24; --seat-top: #36b73f; --seat-bottom: #299d34; }
+#seatGrid .seat.active-orange { --seat-accent: #945704; --seat-top: #f7a51e; --seat-bottom: #d88306; }
+#seatGrid .seat.active-red { --seat-accent: #a52824; --seat-top: #ff4b45; --seat-bottom: #ed4b45; }
+#seatGrid .seat.active-ads { --seat-accent: #8c6c08; --seat-top: #facc15; --seat-bottom: #d8ad16; }
+#seatGrid .seat.active-misconduct { --seat-accent: #f29fca; --seat-top: #7a4763; --seat-bottom: #593447; }
+#seatGrid .seat.active-broken { --seat-accent: #a5adb8; --seat-top: #505863; --seat-bottom: #353d47; background: linear-gradient(145deg, var(--seat-top), var(--seat-bottom) 34%, var(--seat-top) 58%, var(--seat-bottom)) !important; }
+#seatGrid .seat .seat-add-btn { color: #354258; background: #ffffff59; border: 1px solid #929dac; margin: 2px 0 0; width: 26px; height: 22px; padding: 0; border-radius: 4px; }
+#seatGrid .seat .seat-clear-btn, #seatGrid .seat .seat-edit-btn { background: #ffffff45; border: 1px solid #8795a7; color: #26364a; border-radius: 4px; height: 21px; padding: 1px 6px; margin-top: 0; font-size: 11px; }
+#seatGrid .seat .seat-session-actions { margin: 0; gap: 4px; }
+#seatGrid .seat .seat-edit-btn { width: 23px; padding: 2px; }
+#seatGrid .seat .camera-indicator { width: 10px; height: 10px; top: 9px; right: 8px; box-shadow: 0 0 0 1px #52617155; }
+#seatGrid .seat .calculator-indicator { top: 5px; left: 7px; display: grid; place-items: center; width: 16px; height: 16px; padding: 0; color: #354258; background: transparent; border: 0; border-radius: 0; }
+#seatGrid .seat .calculator-indicator svg { width: 14px; height: 14px; }
+#seatGrid .seat-markers { position: absolute; top: 4px; left: 7px; right: 23px; display: flex; align-items: center; gap: 4px; height: 17px; }
+#seatGrid .seat .seat-markers .calculator-indicator { position: static; flex: 0 0 16px; }
+#seatGrid .seat-ads-label { color: #171300; font-size: 11px; line-height: 16px; font-weight: 900; }
+#seatGrid .seat:has(.seat-checkin-btn) .seat-markers { left: 27px; }
+#seatGrid .seat.seat-selecting { --seat-accent: #147e94; --seat-top: #def0f1; --seat-bottom: #bedcde; border: 1px solid transparent; box-shadow: none; }
+#seatGrid .seat-selection-border { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#seatGrid .seat-selection-border rect { width: calc(100% - 2px); height: calc(100% - 2px); fill: none; stroke: #3b738b; stroke-width: 2px; stroke-dasharray: 8 6; animation: seat-selection-march 1.2s linear infinite; }
+@keyframes seat-selection-march { to { stroke-dashoffset: -28; } }
+@media (prefers-reduced-motion: reduce) { #seatGrid .seat-selection-border rect { animation: none; } }
+html[data-motion="reduced"] #seatGrid .seat-selection-border rect { animation: none; }
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+#seatGrid .seat .seat-claim-name { color: #175568; font-size: 11px; line-height: 15px; margin: 0; max-width: 100%; }
+#seatGrid .seat .seat-checkin-btn { width: 18px; height: 18px; top: 3px; left: 5px; color: #64328d; background: #ffffff70; border-color: #9377af; }
+#seatGrid .seat button:hover { background: #ffffffa3; }
+#seatGrid .seat button:focus-visible { outline: 2px solid #235ba2; outline-offset: 2px; }
+/* Match 3.1.0 seat text: dark for empty/timed/ADS, white for sessions and misconduct. */
+#seatGrid .seat { color: #0c1420; }
+#seatGrid .seat:is(.seat-occupied, .seat-reserved, .active-misconduct) { color: #fff; }
+#seatGrid .seat.active-ads { color: #111827; }
+#seatGrid .seat:is(.active-green, .active-orange, .active-red) { color: #0c1420; }
+#seatGrid .seat :is(.seat-id, .seat-name, .seat-time, .calculator-indicator) { color: inherit; }
+#seatGrid .seat .seat-claim-name { color: #315468; }
+#seatGrid .seat:is(.seat-occupied, .seat-reserved, .active-misconduct) :is(.seat-clear-btn, .seat-edit-btn, .seat-checkin-btn) { color: #fff; background: #15203059; border-color: #c7d3e1; }
+#seatGrid .seat:is(.seat-occupied, .seat-reserved, .active-misconduct) button:hover { background: #15203099; }
+html[data-seat-style="tinted"] #seatGrid .seat.seat-timed.active-green { --seat-top: #c9e9cc; --seat-bottom: #a7d7ac; }
+html[data-seat-style="tinted"] #seatGrid .seat.seat-timed.active-orange { --seat-top: #f9e5c4; --seat-bottom: #efd09c; }
+html[data-seat-style="tinted"] #seatGrid .seat.seat-timed.active-red { --seat-top: #f8d3d1; --seat-bottom: #eeafac; }
+html[data-seat-style="tinted"] #seatGrid .seat.active-ads { --seat-top: #eeeada; --seat-bottom: #dcd3b5; }
 body:not([data-auth-ready]) > :not(#accountLoginGate):not(#itReviewGateModal):not(#appNotifications):not(#appLoader) { display: none !important; }
 [hidden] { display: none !important; }
 button, .btn, .form-switch-control, .seat-badge { user-select: none; -webkit-user-select: none; }
