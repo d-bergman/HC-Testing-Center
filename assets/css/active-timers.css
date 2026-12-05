@@ -99,13 +99,13 @@ body.timer-window-body {
 
 .timer-window-tools button {
   border: 0;
-  background: #14283f;
+  background: linear-gradient(180deg, #363d48, #282f3a 48%, #212833);
   cursor: pointer;
   user-select: none;
 }
 
 .timer-window-tools button:hover {
-  background: #1c3655;
+  background: linear-gradient(180deg, #455162, #344152 48%, #2a3646);
 }
 
 .timer-window-tools button:focus-visible {
@@ -119,12 +119,12 @@ body.timer-window-body {
   padding: 0;
   border: 1px solid #69b4ff;
   border-radius: 6px;
-  background: #176dcc;
+  background: linear-gradient(180deg, #286aa9, #1d568e 48%, #174774);
   overflow: hidden;
 }
 
 .timer-window-tools .timer-fullscreen-btn:hover {
-  background: #2887ed;
+  background: linear-gradient(180deg, #347dbd, #24669f 48%, #1d568b);
 }
 
 .timer-fullscreen-btn span {
@@ -186,13 +186,8 @@ body.timer-window-body {
   min-height: 48px;
   padding: 6px 10px;
   border-radius: 6px;
-  background: var(--blue);
   color: #fff;
   font-weight: 800;
-}
-
-.monitor-seat.lab-b {
-  background: #6535b5;
 }
 
 .monitor-name,

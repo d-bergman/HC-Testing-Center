@@ -1,3 +1,50 @@
+# Version 3.3.0 - December 5, 2026
+
+## Added
+
+- Added a Recovery tab for Managers and Developers with timer/session backup exports, validation results, and restoration of valid records.
+- Added separate Clear All Timers and Clear All Sessions actions in Recovery. Both require a current backup and typed confirmation.
+- Added a connection-status tooltip and an amber header warning while live connectivity is unavailable.
+
+## Changed
+
+- Updated dropdown interiors with compact neutral option rows and a single metallic hover/keyboard-focus highlight. The current selection has no separate background or checkmark in the open list. Closed fields retain their existing colors and dimensions; unsupported browsers retain native dropdown rendering.
+- Improved seat-card Clear button readability with darker bold text and borders on light translucent buttons; dark session cards retain white text with muted borders. Session Edit buttons use matching backgrounds, borders, and icon contrast. Dimensions and behavior are unchanged.
+- Added a static satin gradient with a lighter upper section and a broad diagonal highlight to colored timer cards, preserving status colors, text, borders, dimensions, and personal tint preferences.
+- Standardized primary, secondary, and destructive buttons with consistent typography, spacing, heights, and metallic finishes. Compact header and seat controls retain their smaller dimensions.
+- Updated modal headers, inputs, footers, and action buttons with a shared graphite appearance.
+- Updated Calculator, ADS, and seat-status switches with muted metallic colors while retaining labels, dimensions, and interaction behavior.
+- Updated lab navigation, activity tabs, timer/session selectors, and the Manual Entry bar. Selected activity and entry tabs use colors approximately 10% darker than their previous values.
+- Applied matching blue and purple metallic seat badges to activity lists, history, and the timer pop-out.
+- Updated announcement banners with severity indicators, compact action buttons, and clearer text hierarchy.
+- Reorganized sidebar navigation with consistent icons, section labels, current-page indicators, and keyboard-focus styling.
+- Grouped header navigation and account controls into one right-aligned toolbar across pages.
+- Moved live connection status beside the footer's Online count and retained the real-time synchronization description.
+- Replaced the current employee's parenthetical label in the connected-staff list with a bold name.
+- Grouped footer identity and credit information and increased the dashboard version label to 14px. Footer padding and seasonal frames are unchanged.
+- Added the selected seat to the Add from Seat modal title and removed redundant introductory text.
+- Set seat-card test-type text to 11.5px without changing card dimensions.
+- Retained Arial throughout the application and demo.
+- Updated the isolated demo to include the interface and recovery changes.
+
+## Fixed
+
+- Avoided unnecessary rewrites of unchanged generated bundles during app and demo builds.
+- Displayed the borrowed-calculator return reminder on a separate line in timer/session deletion confirmations.
+- Preserved running timer deadlines, paused states, closing deadlines, and original creation details during restoration.
+- Prevented restoration over occupied or selected seats and excluded invalid or duplicate backup entries.
+- Prevented bulk clearing when records have changed since the backup was exported.
+- Kept recovery actions separate from staff creation metrics and retained action logging and history.
+- Displayed invalid timer records explicitly and prevented malformed endpoints from triggering completion audio. Individual clearing remains available.
+- Reserved space for seat-availability status to prevent modal movement when confirmation finishes.
+- Disabled transitions in Reduced Motion mode to prevent modal scrollbar compensation from shifting the dashboard.
+- Aligned announcement priority options with the supported backend values.
+- Labelled isolated-demo status as local sample data rather than a live connection.
+
+## Deployment
+
+- Updated local Spark RTDB rules for Manager/Developer recovery operations. Publish the matching rules during deployment; production rules have not been changed.
+
 # Version 3.2.0 - December 4, 2026
 
 Version 3.2.0 refreshes the lab map with metallic seat cards and introduces personal display preferences without changing timer or session workflows.

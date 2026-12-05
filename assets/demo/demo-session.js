@@ -4,6 +4,7 @@ import { requireReviewAccess } from '../js/it-review-access.js';
 import { createIcons, icons } from '../vendor/lucide.js';
 import { resolveTheme } from '../js/theme-calendar.mjs';
 import { setupFeedback } from '../js/feedback.js';
+import { polishSidebar } from '../js/sidebar.js';
 import '../js/tooltips.js';
 import '../js/seasonal-effects.js';
 import '../js/brand-protection.js';
@@ -19,7 +20,8 @@ export function requireSession() {
     document.body.dataset.authReady = 'true';
     document.getElementById('passwordScreen')?.remove();
     document.getElementById('appLoader')?.remove();
-    document.querySelectorAll('.sync-status').forEach(element => { element.textContent = 'Demo: Local sample data'; });
+    const syncStatus = document.getElementById('syncStatus');
+    if (syncStatus) syncStatus.textContent = 'Local demo';
     sessionStorage.setItem('startupSoundReminderDismissed', 'true');
     const ribbon = document.createElement('aside'); ribbon.className = 'demo-ribbon';
     ribbon.innerHTML = '<strong>IT Demo</strong> Sample data only · Resets on reload <label>Theme <select aria-label="Demo theme"><option value="default">Default</option><option value="auto">Auto</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option></select></label><a href="admin.html">Administration</a><button type="button" class="btn btn-sound">Reset Demo</button><a href="../index.html">Exit Demo</a>';
@@ -33,6 +35,6 @@ export function requireSession() {
       menu.querySelector('.sidebar-header')?.after(link);
       if (!link.isConnected) menu.appendChild(link);
     }
-    setupFeedback(currentProfile); refreshIcons(); return currentProfile;
+    setupFeedback(currentProfile); polishSidebar(refreshIcons); refreshIcons(); return currentProfile;
   })();
 }

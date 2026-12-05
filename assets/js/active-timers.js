@@ -5,6 +5,7 @@ import { requireSession } from "./session.js";
 import { seatBadgeLabel } from "./seat-label.mjs";
 import { snapshotRecords } from "./safe-ui.js";
 import { getProjectedEndMs, getRemainingSeconds } from "./timer-closing.mjs";
+import { timerIssue } from '../../functions/recovery.mjs';
 import { getCompletionTransitions, getPageRotationMs, getTimerPage, MAX_TIMERS_PER_PAGE, sortTimersByCompletion } from "./timer-monitor.mjs";
 await requireSession();
 document.getElementById("accessMessage").hidden = true;
@@ -155,9 +156,9 @@ function refreshTimers() {
     const remaining = getRemainingSeconds(timer);
     const time = row.querySelector(".monitor-time");
     const color = remaining <= 300 ? "red" : remaining <= 900 ? "orange" : "green";
-    time.textContent = formatTime(remaining);
+    time.textContent = timerIssue(timer) ? 'Invalid timer' : formatTime(remaining);
     time.className = `monitor-time ${timer.paused ? "paused-timer" : color}`;
-    row.querySelector(".monitor-end").textContent = new Date(getProjectedEndMs(timer)).toLocaleTimeString([], {
+    row.querySelector(".monitor-end").textContent = timerIssue(timer) ? '-' : new Date(getProjectedEndMs(timer)).toLocaleTimeString([], {
       hour: "numeric",
       minute: "2-digit", timeZone: "America/Chicago"
     });

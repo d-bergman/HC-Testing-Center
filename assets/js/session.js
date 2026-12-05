@@ -11,6 +11,7 @@ import "./update-notice.js";
 import "./brand-protection.js";
 import "./it-review-access.js";
 import { setupFeedback } from "./feedback.js";
+import { polishSidebar, organizeHeader } from "./sidebar.js";
 import { resolveTheme } from "./theme-calendar.mjs";
 import { APP_VERSION } from "./update-check.mjs";
 import { PROFILE_ICONS, normalizeProfileIcon } from "./profile-icons.mjs";
@@ -105,7 +106,7 @@ function mountAccountCorner() {
   controls.innerHTML = `<button id="accountPreferencesBtn" class="btn btn-sound account-name-btn" title="Profile and appearance"><i data-lucide="user-round"></i><span id="signedInName"></span></button>
     <a href="admin.html" class="btn btn-sound account-icon-btn" data-min-role="Manager" aria-label="Administration" title="Administration"><i data-lucide="shield-check"></i></a>
     <button id="accountSignOutBtn" class="btn btn-sound account-icon-btn" aria-label="Sign out" title="Sign out"><i data-lucide="log-out"></i></button>`;
-  const headerToolbar = document.querySelector(".header-toolbar") || document.querySelector(".app-header .time-box")?.parentElement;
+  const headerToolbar = organizeHeader();
   (headerToolbar || document.querySelector(".app-header"))?.appendChild(controls);
   const modal = document.createElement("div");
   modal.className = "modal fade";
@@ -175,6 +176,7 @@ function addHistoryLink() {
   refreshIcons(link);
 }
 
+
 await setPersistence(auth, browserSessionPersistence);
 onAuthStateChanged(auth, user => {
   profileSubscription?.();
@@ -206,6 +208,7 @@ onAuthStateChanged(auth, user => {
     mountAccountCorner();
     addHistoryLink();
     setupFeedback(currentProfile);
+    polishSidebar(refreshIcons);
     if (document.getElementById("signedInName")) {
       document.getElementById("signedInName").textContent = currentProfile.name;
       const button = document.getElementById("accountPreferencesBtn");

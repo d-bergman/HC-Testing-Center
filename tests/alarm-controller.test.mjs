@@ -30,8 +30,10 @@ test("alarm loops stop on deletion/extension and rearm with a new generation", a
   });
   await source.evaluate();
   const controller = new source.namespace.AlarmController({ audio, modal: {}, message: {}, dismiss: { addEventListener(_, handler) { dismissHandler = handler; } }, enable: { addEventListener() {} } });
-  const timer = { id: "test", seat: "C1", student: "Test", paused: false, remaining: 0, alarmGeneration: 1 };
+  const timer = { id: "test", seat: "C1", student: "Test", paused: false, endAt: Date.now() - 1000, remaining: 0, alarmGeneration: 1 };
   const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
+  controller.setTimers([{ ...timer, endAt: 'NaN' }]); await settle();
+  assert.equal(plays, 0, 'An invalid endpoint must not trigger completion audio.');
   controller.setTimers([timer]); await settle();
   assert.equal(plays, 1);
   assert.equal([...intervals.values()].filter(value => value.delay === 5000).length, 1);

@@ -99,6 +99,8 @@ test("Spark operations work without HTTP Functions and enforce roles", async () 
     await assertFails(sdk.get(sdk.ref(db, "actionLog")));
     await assert.rejects(action("createUser", { name: "No" }), /Firebase Console/);
     await assert.rejects(action("saveAnnouncement", { text: "No" }), /role does not allow/);
+    await assert.rejects(action('restoreBackup', { backup: {} }), /role does not allow/);
+    await assert.rejects(action('clearSessions', { entries: [] }), /role does not allow/);
     await assertFails(sdk.get(sdk.ref(env.authenticatedContext("disabled").database(), "workspace")));
     await assertFails(sdk.get(sdk.ref(env.unauthenticatedContext().database(), "workspace")));
     await source.namespace.flushPending();
@@ -106,6 +108,19 @@ test("Spark operations work without HTTP Functions and enforce roles", async () 
     await action("saveDisplaySettings", { theme: "auto", untimedInstructors: "Thoele\nShryock" });
     await source.namespace.flushPending();
     assert.equal((await sdk.get(sdk.ref(managerDb, "settings/displayTheme"))).val(), "auto");
+    const recoverable = await action('createTimer', { lab: 'C', seat: 'C47', student: 'Recovery', test: 'Thoele', requestedSeconds: 300 });
+    const original = (await sdk.get(sdk.ref(managerDb, 'workspace/seats/C47/timer'))).val();
+    const backup = { format: 'harper-dashboard-recovery', schemaVersion: 1, exportedAtMs: Date.now(), entries: [{ kind: 'timer', sourceSeat: 'C47', record: original }] };
+    await action('clearTimers', { entries: [{ id: recoverable.id, revision: original.revision }] });
+    await action('restoreBackup', { backup });
+    const restored = (await sdk.get(sdk.ref(managerDb, 'workspace/seats/C47/timer'))).val();
+    assert.equal(restored.pausedRemaining, original.pausedRemaining);
+    assert.equal(restored.closingDeadlineMs, original.closingDeadlineMs);
+    await assert.rejects(action('restoreBackup', { backup }), /occupied/);
+    await env.withSecurityRulesDisabled(async context => sdk.update(sdk.ref(context.database(), 'workspace/seats/C47/timer'), { endAt: 'bad', paused: false }));
+    await action('deleteTimer', { id: restored.id, revision: restored.revision });
+    assert.equal((await sdk.get(sdk.ref(managerDb, 'workspace/seats/C47/timer'))).exists(), false);
+    await source.namespace.flushPending();
     const elevatedDb = env.authenticatedContext("elevated").database();
     localAuth.currentUser.uid = "elevated"; firebaseModule.setExport("db", elevatedDb);
     await action("deleteHistory", { id: historyId });

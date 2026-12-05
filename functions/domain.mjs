@@ -1,4 +1,5 @@
 import { getEditDeadlineMs, getFiveMinuteUpdate, getNewTimerTiming, getRemainingSeconds, getResumeEndMs } from "./timer-policy.mjs";
+import { previewBackup, restoredRecord, timerIssue } from './recovery.mjs';
 
 export const ROLES = ["Regular", "Elevated", "Manager", "Developer"];
 export const TEST_TYPES = ["CNA", "GED", "TEAS", "CLEP", "Placement", "HonorLock", "Blackboard", "Untimed", "Other"];
@@ -169,17 +170,30 @@ export function mutateWorkspace(state, action, data, actor, now, operationId) {
     verifyRevision(record, data.revision);
     archive(state, record, kind, actor, now, historyKey(record.id));
     delete state[collection][data.id];
-  } else if (action === "clearTimers") {
+  } else if (action === 'restoreBackup') {
+    requireRole(actor, 'Manager');
+    const seats = {};
+    for (const item of Object.values(state.timers)) (seats[item.seat] ||= {}).timer = item;
+    for (const item of Object.values(state.seatStatuses)) (seats[item.seat] ||= {}).session = item;
+    for (const [seat, claim] of Object.entries(state.seatClaims)) if (claim.expiresAtMs > now) (seats[seat] ||= {}).claim = claim;
+    const rows = previewBackup(data.backup, seats);
+    if (!rows.length || rows.some(row => row.issue || row.conflict)) throw new DomainError('Backup changed or a seat is now occupied. Validate again before restoring.', 409);
+    for (const row of rows) state[row.kind === 'timer' ? 'timers' : 'seatStatuses'][row.record.id] = restoredRecord(row.record, actor, now);
+  } else if (action === "clearTimers" || action === 'clearSessions') {
+    if (action === 'clearSessions') requireRole(actor, 'Manager');
+    const collection = action === 'clearTimers' ? 'timers' : 'seatStatuses';
     if (!Array.isArray(data.entries)) throw new DomainError("Choose the timers to clear.");
     for (const item of data.entries) {
-      const record = state.timers[item.id];
+      const record = state[collection][item.id];
       if (!record) continue;
       verifyRevision(record, item.revision);
-      archive(state, record, "timer", actor, now, historyKey(record.id));
-      delete state.timers[item.id];
+      archive(state, record, collection === 'timers' ? 'timer' : 'seatStatus', actor, now, historyKey(record.id));
+      delete state[collection][item.id];
     }
   } else if (["toggleTimer", "addFive", "dismissAlarm"].includes(action)) {
     const record = entry(state, "timer", data.id).record;
+    if (action === 'dismissAlarm' && data.alarmGeneration != null && data.alarmGeneration !== (record.alarmGeneration || 0)) return state;
+    if (timerIssue(record)) throw new DomainError('This timer is invalid. Clear it individually or use Recovery.');
     if (action === "toggleTimer") {
       if (record.paused) {
         const endAt = getResumeEndMs(record, now);
@@ -227,6 +241,7 @@ export function mutateWorkspace(state, action, data, actor, now, operationId) {
       createTimer: "Timer added", createSession: "Session added", editTimer: "Timer edited", editSession: "Session edited",
       toggleTimer: "Timer start/pause", addFive: "Five minutes added", dismissAlarm: "Alarm dismissed",
       deleteTimer: "Timer cleared", deleteSession: "Session cleared", clearTimers: "Timers cleared",
+      clearSessions: 'Sessions cleared', restoreBackup: 'Backup restored',
       checkInSession: "Reserved session checked in", setFlag: "Seat flag changed", deleteHistory: "History removed",
       saveAnnouncement: "Announcement saved", deleteAnnouncement: "Announcement removed"
     };

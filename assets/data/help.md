@@ -26,7 +26,15 @@ History deletion requires Elevated, Manager or Developer access and a confirmati
 
 Use your profile button to select a theme. Winter includes frost frames and gentle falling snow; snowfall respects the operating system's reduced-motion setting. Managers can select the shared timer-display theme and configure Untimed instructor last names in Administration's Display tab.
 
-The clock icon shows the current time and date in its tooltip. Live connection status appears beside the dashboard subtitle.
+The clock icon shows the current time and date in its tooltip. Live connection status appears beside Online in the footer. Hover or focus Online to view connected staff; your name is bold. Hover or focus Synced for connection details. An amber Reconnecting warning appears in the header if the live connection drops.
+
+## Workspace Recovery
+
+Managers and Developers can open **Administration > Recovery** to export a JSON backup of all current timers and sessions, including invalid records for diagnosis. Backups contain student first names and test details, not accounts, credentials or history. Keep files secure and delete them when no longer needed.
+
+Use **Validate Backup** to select a file and review valid records, invalid records and occupied-seat conflicts. **Restore Valid Records Only** preserves original running deadlines and paused states; it does not restart elapsed time or overwrite occupied seats. Closing deadlines remain in effect. Restored records do not add to staff creation metrics.
+
+**Clear All Timers** and **Clear All Sessions** are separate actions. Export a current backup first, verify it was saved, and type **CONFIRM** in the confirmation dialog. A new export is required if records change. Individual timer/session clearing remains available on the dashboard, including invalid timers.
 
 Choose **Auto** to follow Harper's published semester starts, with Winter decorations beginning December 1. Dates use Chicago time and update without reopening the page. The included calendar covers published 2026 and Spring/Summer 2027 dates; later dates use seasonal month boundaries until the table is updated. A manual theme stays selected regardless of the date. Fall includes gently falling leaves.
 

@@ -28,3 +28,16 @@ test('tinted seat rules apply only to timers or ADS-flagged cards', () => {
   for (const rule of rules) assert.ok(rule.includes('.seat-timed.') || rule.includes('.seat.active-ads'), rule);
   assert.ok(rules.some(rule => rule.includes('active-ads')));
 });
+
+test('satin timer finish is static, scoped to colored timers, and keeps text contrast', () => {
+  const css = fs.readFileSync('assets/css/session.css', 'utf8');
+  const rule = css.match(/#seatGrid \.seat\.seat-timed:is\(\.active-green, \.active-orange, \.active-red, \.active-ads\)\s*\{([^}]+)\}/)?.[1];
+  assert.ok(rule);
+  assert.doesNotMatch(rule, /animation|transition|height|width|padding|border|color:/);
+  assert.match(rule, /linear-gradient\(180deg, var\(--seat-top\), var\(--seat-bottom\)\)/);
+  const colors = [...css.matchAll(/\.active-(green|orange|red|ads) \{[^}]*--seat-top: (#[a-f\d]{6}); --seat-bottom: (#[a-f\d]{6});/gi)];
+  for (const match of colors) for (const stop of match.slice(2)) {
+    const darkened = luminance(rgb(stop).map(channel => channel * .96));
+    assert.ok((darkened + .05) / (luminance(rgb(match[1] === 'ads' ? '#111827' : '#0c1420')) + .05) >= 4.5, stop);
+  }
+});

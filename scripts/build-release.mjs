@@ -12,7 +12,12 @@ const previous = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manife
 const names = ["app", "admin", "active-timers", "global-alarm", "directory", "resources", "guides", "faq", "metrics", "history"];
 const result = await build({ entryPoints: names.map(name => `assets/js/${name}.js`), bundle: true, splitting: true,
   format: "esm", platform: "browser", target: "es2022", minify: true, metafile: true,
-  entryNames: "[name]-[hash]", chunkNames: "chunk-[hash]", outdir: "assets/dist" });
+  entryNames: "[name]-[hash]", chunkNames: "chunk-[hash]", outdir: "assets/dist", write: false });
+// Immutable outputs need no rewrite, which also avoids locks held by open readers.
+fs.mkdirSync('assets/dist', { recursive: true });
+for (const output of result.outputFiles) {
+  if (!fs.existsSync(output.path) || !fs.readFileSync(output.path).equals(Buffer.from(output.contents))) fs.writeFileSync(output.path, output.contents);
+}
 const entries = Object.fromEntries(Object.entries(result.metafile.outputs).filter(([, info]) => info.entryPoint && names.some(name => info.entryPoint === `assets/js/${name}.js`))
   .map(([file, info]) => [info.entryPoint, file]));
 if (Object.keys(entries).length !== names.length) throw new Error("Release entry points are incomplete.");

@@ -17,6 +17,8 @@ import { setupOnlineStaff } from "./online-staff.mjs";
 import { durationSeconds } from "./duration-input.mjs";
 import { activityRows } from "./activity-list.mjs";
 import { seatBadgeLabel } from "./seat-label.mjs";
+import { timerIssue } from '../../functions/recovery.mjs';
+import { renderSyncStatus } from './sync-status.mjs';
 
 await requireSession();
 document.body.dataset.dashboardMain = "true";
@@ -67,7 +69,8 @@ function formatTime(seconds) {
   return [Math.floor(value / 3600), Math.floor(value / 60) % 60, value % 60].map(part => String(part).padStart(2, "0")).join(":");
 }
 function timeColor(timer) { const remaining = getRemainingSeconds(timer); return remaining <= 300 ? "red" : remaining <= 900 ? "orange" : "green"; }
-function endTime(timer) { return new Date(getProjectedEndMs(timer)).toLocaleTimeString([], clockOptions); }
+function timerText(timer) { return timerIssue(timer) ? 'Invalid timer' : formatTime(getRemainingSeconds(timer)); }
+function endTime(timer) { return timerIssue(timer) ? 'Invalid timer' : new Date(getProjectedEndMs(timer)).toLocaleTimeString([], clockOptions); }
 function dateTime(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? "-" : date.toLocaleString([], { month: "numeric", day: "numeric", year: "2-digit", ...clockOptions }); }
 function borrowed(name) { return Boolean(document.querySelector(`input[name="${name}"]`)?.checked); }
 function setBorrowed(name, value = false) { const input = document.querySelector(`input[name="${name}"]`); if (input) input.checked = value; }
@@ -99,7 +102,7 @@ function renderTimers() {
 function timerRow(timer) { return `<div class="timer-item" data-timer-id="${esc(timer.id)}">
     <div><div class="seat-badge ${timer.lab === "B" ? "lab-b" : ""}">${esc(seatBadgeLabel(timer.seat))}</div></div>
     <div><strong>${esc(timer.student)}</strong><div class="timer-link-row"><button type="button" class="timer-edit-link-btn" data-action="edit-timer" data-id="${esc(timer.id)}">Edit</button><span class="timer-link-divider">•</span><button type="button" class="timer-edit-link-btn" data-action="flag" data-kind="timer" data-id="${esc(timer.id)}">Flag</button></div></div>
-    <div>${esc(timer.test || "-")}</div><div><div class="remaining ${timeColor(timer)} ${timer.paused ? "paused-timer" : ""}">${formatTime(getRemainingSeconds(timer))}</div><div class="projected-end">Ends ${endTime(timer)}${timer.paused ? " • Paused" : ""}</div></div>
+    <div>${esc(timer.test || "-")}</div><div><div class="remaining ${timeColor(timer)} ${timer.paused ? "paused-timer" : ""}">${timerText(timer)}</div><div class="projected-end">Ends ${endTime(timer)}${timer.paused ? " • Paused" : ""}</div></div>
     <div class="action-buttons">${iconButton("toggle", timer.id, timer.paused ? "play" : "pause", timer.paused ? "Start timer" : "Pause timer", "pause-btn")}<button type="button" class="plus-btn" data-action="add-five" data-id="${esc(timer.id)}" title="Add five minutes">+5</button>${iconButton("delete", timer.id, "trash-2", "Remove timer", "delete-btn")}</div></div>`;
 }
 
@@ -118,7 +121,7 @@ function renderSeats() {
     const claim = claims[seat]?.expiresAtMs > Date.now() ? claims[seat] : null;
     const item = timer || session;
     const stateClass = timer ? `seat-timed ${flagClass(timer) || `active-${timeColor(timer)}`}` : session ? flagClass(session) || (session.status === "Reserved" ? "seat-reserved" : "seat-occupied") : claim ? "seat-selecting" : "";
-    const content = timer ? `<div class="seat-name">${esc(timer.student)}</div><div class="seat-time">${formatTime(getRemainingSeconds(timer))}</div><button type="button" class="seat-clear-btn" data-action="delete" data-kind="timer" data-id="${esc(timer.id)}">Clear</button>`
+    const content = timer ? `<div class="seat-name">${esc(timer.student)}</div><div class="seat-time">${timerText(timer)}</div><button type="button" class="seat-clear-btn" data-action="delete" data-kind="timer" data-id="${esc(timer.id)}">Clear</button>`
       : session ? `<div class="seat-name ${session.student ? "" : "seat-test-type"}">${esc(session.student || session.instructorLastName || session.testType)}</div><div class="seat-time seat-test-type">${esc(session.student ? session.instructorLastName || session.testType : session.status)}</div><div class="seat-session-actions"><button type="button" class="seat-edit-btn" data-action="edit-session" data-id="${esc(session.id)}" title="Edit or move session" aria-label="Edit or move ${seat}"><i data-lucide="pencil"></i></button><button type="button" class="seat-clear-btn" data-action="delete" data-kind="seatStatus" data-id="${esc(session.id)}">Clear</button></div>`
       : claim ? `<svg class="seat-selection-border" aria-hidden="true" focusable="false"><rect x="1" y="1" rx="5" /></svg><div class="seat-name">Selecting</div><div class="seat-claim-name">${esc(claim.name)}</div>`
       : `<div class="seat-name">Empty</div><button type="button" class="seat-add-btn" data-action="add-seat" data-seat="${seat}" aria-label="Add to ${seat}">+</button>`;
@@ -132,13 +135,13 @@ function refreshTimers() {
   for (const timer of timers) {
     const row = $("timerList").querySelector(`[data-timer-id="${timer.id}"]`);
     if (row) {
-      row.querySelector(".remaining").textContent = formatTime(getRemainingSeconds(timer));
+      row.querySelector(".remaining").textContent = timerText(timer);
       row.querySelector(".remaining").className = `remaining ${timeColor(timer)} ${timer.paused ? "paused-timer" : ""}`;
       row.querySelector(".projected-end").textContent = `Ends ${endTime(timer)}${timer.paused ? " • Paused" : ""}`;
     }
     const tile = $("seatGrid").querySelector(`[data-seat-id="${timer.seat}"]`);
     if (tile) {
-      tile.querySelector(".seat-time").textContent = formatTime(getRemainingSeconds(timer));
+      tile.querySelector(".seat-time").textContent = timerText(timer);
       tile.classList.remove("active-green", "active-orange", "active-red", "active-ads", "active-misconduct", "active-broken");
       tile.classList.add(flagClass(timer) || `active-${timeColor(timer)}`);
     }
@@ -189,6 +192,7 @@ let quickReleaseTask = Promise.resolve();
 const quickClaim = createQuickSeatClaim({
   pending({ lab, seat }) {
     $("quickSeatLabInput").value = lab; $("quickSeatSeatInput").value = seat;
+    $('quickSeatTitle').textContent = `Add to Seat ${seatBadgeLabel(seat)}`;
     ["quickSeatStudentInput", "quickSeatTestInput", "quickSeatHoursInput", "quickSeatMinutesInput"].forEach(id => { $(id).value = ""; });
     $("quickSeatStatusInput").checked = false; setBorrowed("quickCalculatorBorrowed"); setBorrowed("quickSeatStatusCalculatorBorrowed");
     setBorrowed("quickTimerAds"); setBorrowed("quickSessionAds");
@@ -307,7 +311,7 @@ function deleteEntry(kind, id, button) {
   const item = findEntry(kind, id); if (!item) return;
   const remove = () => dashboardAction(kind === "timer" ? "deleteTimer" : "deleteSession", { id, revision: item.revision || 0 });
   if (kind === "seatStatus" && !item.calculatorBorrowed) return pending(button, remove);
-  $("deleteTimerMessage").textContent = `Remove ${kind === "timer" ? "timer" : "session"} for ${item.seat} - ${item.student || item.testType}?${item.calculatorBorrowed ? " Confirm the borrowed calculator has been returned." : ""}`;
+  $("deleteTimerMessage").textContent = `Remove ${kind === "timer" ? "timer" : "session"} for ${item.seat} - ${item.student || item.testType}?${item.calculatorBorrowed ? "\nConfirm the borrowed calculator has been returned." : ""}`;
   $("confirmDeleteTimerBtn").onclick = event => pending(event.currentTarget, async () => { await remove(); modal("deleteTimerModal").hide(); }); modal("deleteTimerModal").show();
 }
 document.addEventListener("click", event => {
@@ -325,15 +329,18 @@ document.addEventListener("click", event => {
   else if (action === "delete-announcement") command(button, "deleteAnnouncement", { id });
 });
 $("saveFlagBtn").addEventListener("click", event => pending(event.currentTarget, async () => { if (flagTarget) await dashboardAction("setFlag", { ...flagTarget, flag: $("flagSelectInput").value }); modal("flagModal").hide(); }));
-$("clearAllBtn").addEventListener("click", () => { if (!timers.length) return; const entries = timers.map(item => ({ id: item.id, revision: item.revision || 0 })); $("confirmClearAllTimersBtn").onclick = event => pending(event.currentTarget, async () => { await dashboardAction("clearTimers", { entries }); modal("clearAllTimersModal").hide(); }); modal("clearAllTimersModal").show(); });
 
 function renderAnnouncements() {
-  $("announcementBannerContainer").innerHTML = announcements.filter(item => !item.expiresAtMs || item.expiresAtMs > Date.now()).map(item => `<div class="announcement-banner announcement-${["info", "warning", "danger"].includes(item.priority) ? item.priority : "info"}"><div class="d-flex justify-content-between align-items-center gap-3"><div><div>${safeMarkdown(item.text, true)}</div>${item.expiresAtMs ? `<div class="announcement-expiration">Expires ${esc(dateTime(item.expiresAtMs))}</div>` : ""}</div>${hasRole("Elevated") ? `<div class="d-flex gap-2">${iconButton("edit-announcement", item.id, "pencil", "Edit announcement", "resource-edit-btn")}${iconButton("delete-announcement", item.id, "trash-2", "Delete announcement", "resource-delete-btn")}</div>` : ""}</div></div>`).join(""); refreshIcons();
+  $("announcementBannerContainer").innerHTML = announcements.filter(item => !item.expiresAtMs || item.expiresAtMs > Date.now()).map(item => {
+    const priority = item.priority === 'critical' ? 'danger' : ["info", "warning", "danger"].includes(item.priority) ? item.priority : "info";
+    const [icon, label] = priority === "danger" ? ["circle-alert", "Urgent"] : priority === "warning" ? ["triangle-alert", "Important"] : ["megaphone", "Announcement"];
+    return `<div class="announcement-banner announcement-${priority}"><i class="announcement-symbol" data-lucide="${icon}" aria-hidden="true"></i><div class="announcement-copy"><span class="announcement-label">${label}</span><div>${safeMarkdown(item.text, true)}</div>${item.expiresAtMs ? `<div class="announcement-expiration">Expires ${esc(dateTime(item.expiresAtMs))}</div>` : ""}</div>${hasRole("Elevated") ? `<div class="announcement-controls">${iconButton("edit-announcement", item.id, "pencil", "Edit announcement", "resource-edit-btn")}${iconButton("delete-announcement", item.id, "trash-2", "Delete announcement", "resource-delete-btn")}</div>` : ""}</div>`;
+  }).join(""); refreshIcons($("announcementBannerContainer"));
 }
 function openAnnouncement(id) {
   if (!hasRole("Elevated")) return;
   const item = id ? announcements.find(entry => entry.id === id) : null; editingAnnouncement = item?.id || null;
-  $("announcementTextInput").value = item?.text || ""; $("announcementPriorityInput").value = item?.priority || "info";
+    $("announcementTextInput").value = item?.text || ""; $("announcementPriorityInput").value = item?.priority === 'critical' ? 'danger' : ['info', 'warning', 'danger'].includes(item?.priority) ? item.priority : 'info';
   $("announcementExpirationInput").value = item?.expiresAtMs ? new Date(item.expiresAtMs - new Date(item.expiresAtMs).getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : ""; modal("announcementModal").show();
 }
 $("addAnnouncementBtn").addEventListener("click", () => openAnnouncement());
@@ -380,7 +387,7 @@ window.addEventListener("resize", sizeWorkspace); sizeWorkspace();
 $("quickSeatTimerModeBtn").addEventListener("click", () => setQuickMode("timer")); $("quickSeatStatusModeBtn").addEventListener("click", () => setQuickMode("session"));
 $("startTimerBtn").addEventListener("click", event => createMain(event.currentTarget)); $("addSeatStatusBtn").addEventListener("click", event => createMain(event.currentTarget));
 $("testTypeInput").addEventListener("change", () => updateSessionFields("main")); $("quickSeatTestTypeInput").addEventListener("change", () => updateSessionFields("quick")); $("editSessionTypeInput").addEventListener("change", () => updateSessionFields("edit"));
-document.querySelectorAll(".map-btn").forEach(button => button.addEventListener("click", () => { document.querySelectorAll(".map-btn").forEach(item => item.classList.toggle("active", item === button)); activeLab = button.dataset.lab; $("mapTitle").textContent = `Lab ${activeLab}`; renderSeats(); }));
+document.querySelectorAll(".map-btn").forEach(button => button.addEventListener("click", () => { document.querySelectorAll(".map-btn").forEach(item => { item.classList.toggle("active", item === button); item.setAttribute('aria-pressed', String(item === button)); }); activeLab = button.dataset.lab; $("mapTitle").textContent = `Lab ${activeLab}`; renderSeats(); }));
 $("openTimerWindowBtn").addEventListener("click", () => { const opened = window.open(new URL("active-timers.html", document.baseURI).href, "hcActiveTimers", "popup,width=1100,height=760"); if (opened) opened.focus(); else notify("Allow pop-ups for this site to open the timer display.", true); });
 
 const autocomplete = ["testInput", "editTestInput", "quickSeatTestInput"].map(id => setupInstructorAutocomplete($(id), () => instructors));
@@ -392,7 +399,8 @@ onValue(ref(db, "announcements"), snapshot => { announcements = snapshotRecords(
 onValue(ref(db, "instructors"), snapshot => { instructors = [...new Set(snapshotRecords(snapshot).map(item => String(item.lastName || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)); autocomplete.forEach(render => render()); }, onReadError);
 onValue(ref(db, "presence"), snapshot => renderOnlineStaff(snapshot.val(), currentProfile.uid), onReadError);
 onValue(ref(db, ".info/connected"), snapshot => {
-  const connected = snapshot.val() === true; $("syncStatus").textContent = connected ? "Live Sync: Connected" : "Live Sync: Disconnected"; document.querySelector(".sync-dot")?.classList.toggle("disconnected", !connected);
+  const connected = snapshot.val() === true;
+  renderSyncStatus(connected, { status: $('syncStatus'), warning: $('syncWarning'), dot: document.querySelector('.footer .sync-dot'), demo: db.demoOnly === true });
   if (connected && selectedClaim) { const claim = selectedClaim; dashboardAction("claimSeat", claim).catch(error => { modal("seatQuickAddModal").hide(); notify(error.message, true); }); }
 });
 document.addEventListener("dashboard-settings", updateInstructorOptions); document.addEventListener("dashboard-profile", renderAnnouncements);

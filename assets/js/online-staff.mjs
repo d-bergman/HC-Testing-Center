@@ -16,6 +16,7 @@ export function setupOnlineStaff(root) {
     button.setAttribute("aria-expanded", String(open));
   };
   root.addEventListener("pointerenter", () => { clearTimeout(leaveTimer); hovered = true; dismissed = false; sync(); });
+  button.addEventListener('mouseenter', () => { clearTimeout(leaveTimer); hovered = true; dismissed = false; sync(); });
   root.addEventListener("pointerleave", () => { leaveTimer = setTimeout(() => { hovered = false; sync(); }, 140); });
   root.addEventListener("focusin", () => { focused = true; dismissed = false; sync(); });
   root.addEventListener("focusout", event => { if (!root.contains(event.relatedTarget)) { focused = false; sync(); } });
@@ -29,7 +30,7 @@ export function setupOnlineStaff(root) {
     list.replaceChildren(...people.map(person => {
       const item = document.createElement("li");
       const dot = document.createElement("span"); dot.className = "online-staff-dot"; dot.setAttribute("aria-hidden", "true");
-      const name = document.createElement("span"); name.textContent = `${person.name}${person.own ? " (you)" : ""}`;
+      const name = document.createElement(person.own ? "strong" : "span"); name.textContent = person.name;
       item.append(dot, name); return item;
     }));
     if (!people.length) { const item = document.createElement("li"); item.textContent = "No staff connected"; list.appendChild(item); }

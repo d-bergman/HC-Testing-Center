@@ -5,7 +5,7 @@ import { notify, pending } from "./safe-ui.js";
 import { setupAlarmPriority } from "./alarm-modal-priority.js";
 
 export function alarmKey(timer) { return `${timer.id}:${timer.alarmGeneration || 0}`; }
-export function shouldAlarm(timer, now = Date.now()) { return !timer.paused && !timer.alarmDismissed && getRemainingSeconds(timer, now) === 0; }
+export function shouldAlarm(timer, now = Date.now()) { return !timer.paused && !timer.alarmDismissed && typeof timer.endAt === 'number' && Number.isFinite(timer.endAt) && timer.endAt > 0 && (timer.closingDeadlineMs == null || (typeof timer.closingDeadlineMs === 'number' && Number.isFinite(timer.closingDeadlineMs))) && getRemainingSeconds(timer, now) === 0; }
 
 export class AlarmController {
   constructor({ audio, modal, message, dismiss, enable }) {

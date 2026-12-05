@@ -2,7 +2,7 @@ import { getRemainingSeconds } from '../js/timer-closing.mjs';
 import { dashboardAction } from './demo-api.mjs';
 import { setupAlarmPriority } from '../js/alarm-modal-priority.js';
 export const alarmKey = timer => `${timer.id}:${timer.alarmGeneration || 0}`;
-export const shouldAlarm = timer => !timer.paused && !timer.alarmDismissed && getRemainingSeconds(timer) === 0;
+export const shouldAlarm = timer => !timer.paused && !timer.alarmDismissed && typeof timer.endAt === 'number' && Number.isFinite(timer.endAt) && timer.endAt > 0 && (timer.closingDeadlineMs == null || (typeof timer.closingDeadlineMs === 'number' && Number.isFinite(timer.closingDeadlineMs))) && getRemainingSeconds(timer) === 0;
 export class AlarmController {
   constructor({ modal, message, dismiss, enable }) {
     setupAlarmPriority(modal); this.modal = bootstrap.Modal.getOrCreateInstance(modal); this.message = message; this.timers = [];
