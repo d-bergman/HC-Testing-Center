@@ -14,6 +14,16 @@ test('all standard page headers load the shared compact metallic controls', () =
   }
 });
 
+test('new timer duration starts empty and patch controls share metallic styling', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const app = fs.readFileSync('assets/js/app.js', 'utf8');
+  for (const id of ['hoursInput','minutesInput']) assert.match(html, new RegExp(`<input id="${id}"[^>]*autocomplete="off"`));
+  assert.match(app, /for \(const id of \['hoursInput', 'minutesInput'\]\) document.getElementById\(id\).value = ''/);
+  const css = fs.readFileSync('assets/css/session.css', 'utf8');
+  assert.match(css, /\.dashboard-update-notice \.btn\.btn-primary-custom[^\n]*min-height: 38px[^\n]*linear-gradient/);
+  assert.match(css, /\.actions-menu \.dropdown-item:is\(:hover, :focus\)[^\n]*linear-gradient/);
+});
+
 test('dropdown interiors highlight focus without a second selected-row highlight', () => {
   const css = fs.readFileSync('assets/css/session.css', 'utf8');
   assert.match(css, /@supports \(appearance: base-select\)/);

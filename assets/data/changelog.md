@@ -1,3 +1,12 @@
+# Version 3.3.1 - December 5, 2026
+
+## Fixed
+
+- Start new-timer Hours and Minutes fields empty on page initialization and disable autocomplete, keeping example numbers as placeholders rather than restored input values.
+- Applied the shared metallic primary-button appearance to Refresh Dashboard in the update notification.
+- Matched the Actions menu interior to the dropdown styling, including compact option spacing and metallic hover/keyboard-focus highlights.
+- Updated the isolated demo with the same fixes.
+
 # Version 3.3.0 - December 5, 2026
 
 ## Added

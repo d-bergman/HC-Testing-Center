@@ -21,6 +21,8 @@ import { timerIssue } from '../../functions/recovery.mjs';
 import { renderSyncStatus } from './sync-status.mjs';
 
 await requireSession();
+// Creation duration starts empty even when the browser restores prior field values.
+for (const id of ['hoursInput', 'minutesInput']) document.getElementById(id).value = '';
 document.body.dataset.dashboardMain = "true";
 const $ = id => document.getElementById(id);
 const renderOnlineStaff = setupOnlineStaff($("onlineStaff"));

@@ -1,22 +1,22 @@
 {
-  "version": "3.3.0",
+  "version": "3.3.1",
   "entries": {
-    "assets/js/metrics.js": "assets/dist/metrics-NFZ5SKZQ.js",
-    "assets/js/history.js": "assets/dist/history-ASL26NWN.js",
-    "assets/js/app.js": "assets/dist/app-FMV5QJVW.js",
-    "assets/js/admin.js": "assets/dist/admin-RHOEKC66.js",
-    "assets/js/active-timers.js": "assets/dist/active-timers-JUIP3VIX.js",
-    "assets/js/global-alarm.js": "assets/dist/global-alarm-57HOZWWY.js",
-    "assets/js/directory.js": "assets/dist/directory-R7BE2SYF.js",
-    "assets/js/resources.js": "assets/dist/resources-DKXAZDV3.js",
-    "assets/js/guides.js": "assets/dist/guides-TJ6ZT7LI.js",
-    "assets/js/faq.js": "assets/dist/faq-VDDEMDVD.js"
+    "assets/js/metrics.js": "assets/dist/metrics-XWJ2IGX7.js",
+    "assets/js/history.js": "assets/dist/history-ODY7IGPE.js",
+    "assets/js/app.js": "assets/dist/app-ZHCEAPHA.js",
+    "assets/js/admin.js": "assets/dist/admin-RJE2TVSA.js",
+    "assets/js/active-timers.js": "assets/dist/active-timers-OOOPUIRK.js",
+    "assets/js/global-alarm.js": "assets/dist/global-alarm-MCJUNQRB.js",
+    "assets/js/directory.js": "assets/dist/directory-FOCUIXCO.js",
+    "assets/js/resources.js": "assets/dist/resources-CFAIC4BP.js",
+    "assets/js/guides.js": "assets/dist/guides-2KJG7ANM.js",
+    "assets/js/faq.js": "assets/dist/faq-GUNY6QTX.js"
   },
   "styles": {
-    "assets/css/main.css": "assets/css/main.css?v=3.3.0",
-    "assets/css/session.css": "assets/css/session.css?v=3.3.0",
-    "assets/css/admin.css": "assets/css/admin.css?v=3.3.0",
-    "assets/css/active-timers.css": "assets/css/active-timers.css?v=3.3.0",
-    "assets/css/history.css": "assets/css/history.css?v=3.3.0"
+    "assets/css/main.css": "assets/css/main.css?v=3.3.1",
+    "assets/css/session.css": "assets/css/session.css?v=3.3.1",
+    "assets/css/admin.css": "assets/css/admin.css?v=3.3.1",
+    "assets/css/active-timers.css": "assets/css/active-timers.css?v=3.3.1",
+    "assets/css/history.css": "assets/css/history.css?v=3.3.1"
   }
 }
