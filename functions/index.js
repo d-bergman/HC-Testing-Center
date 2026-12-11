@@ -167,7 +167,9 @@ export const dashboardApi = onRequest({
       const avatar = normalizeProfileIcon(data.avatar);
       const motion = (data.motion ?? actor.motion) === 'reduced' ? 'reduced' : 'system';
       const seatStyle = (data.seatStyle ?? actor.seatStyle) === 'tinted' ? 'tinted' : 'standard';
-      await db.ref(`users/${actor.uid}`).update({ theme: data.theme, avatar, motion, seatStyle });
+      const snowfall = data.snowfall ?? actor.snowfall ?? 'normal';
+      if (!['low', 'normal', 'high', 'very-high'].includes(snowfall)) throw new DomainError('Choose a valid snowfall amount.');
+      await db.ref(`users/${actor.uid}`).update({ theme: data.theme, avatar, motion, seatStyle, snowfall });
       response.json({}); return;
     }
     const operationId = randomUUID();

@@ -26,6 +26,8 @@ History deletion requires Elevated, Manager or Developer access and a confirmati
 
 Use your profile button to select a theme. Winter includes frost frames and gentle falling snow; snowfall respects the operating system's reduced-motion setting. Managers can select the shared timer-display theme and configure Untimed instructor last names in Administration's Display tab.
 
+When the selected theme resolves to Winter, My Profile includes **Snowfall amount**: Low (half the normal count), Normal (the original count), High (twice normal), and Very High (five times normal). The preference follows your signed-in profile into the timer pop-out. Reduced Motion still disables seasonal effects. Fullscreen keeps the same effect and density.
+
 The clock icon shows the current time and date in its tooltip. Live connection status appears beside Online in the footer. Hover or focus Online to view connected staff; your name is bold. Hover or focus Synced for connection details. An amber Reconnecting warning appears in the header if the live connection drops.
 
 ## Workspace Recovery
@@ -196,6 +198,12 @@ The extension is optional. The dashboard works normally without it.
 [Download TC Dash Controller Extension](assets/downloads/tc-dash-controller-v3.0.0.zip)
 
 # Motion Preferences
+
+## Staff and Occupancy Metrics
+
+Metrics > Staff shows Favorite Seat with tied favorites and check-in counts for the selected period. New occupied entries and reservation check-ins contribute; edits, moves and recovery restores do not. Older entries without seat attribution show Not recorded.
+
+Metrics > Occupancy shows recorded peak occupied seats and hourly peak occupancy, with period and lab filters in Central Time. Figures combine retained history with current occupied seats and are estimates, not verified attendance. Legacy reservation times and moves cannot be fully reconstructed. Uncleared seats continue to count; reserved and broken seats do not. Capacity is the map's physical capacity, not adjusted operating capacity.
 
 My Profile also includes Lab seat colors. Standard uses stronger metallic colors; Tinted softens timers and any ADS-flagged card. Other sessions always retain their standard colors. This preference affects only your view and does not change seat status or other employees' preferences.
 

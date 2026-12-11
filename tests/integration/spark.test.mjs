@@ -76,7 +76,23 @@ test("Spark operations work without HTTP Functions and enforce roles", async () 
     const historyId = Object.keys(history)[0];
     await assertFails(sdk.remove(sdk.ref(db, `history/${historyId}`)));
     assert.equal((await action("getStaffMetrics")).rows[0].total, 2);
+    const favorite = (await action('getStaffMetrics')).rows[0];
+    assert.deepEqual(Array.from(favorite.favoriteSeats), ['C1', 'C4']);
+    assert.equal(favorite.favoriteSeatCount, 1);
+    const metrics = (await sdk.get(sdk.ref(db, 'staffCreations'))).val();
+    assert.equal(Object.values(metrics).filter(item => item.countsAsSeatCheckIn).length, 2);
+    await assertFails(sdk.set(sdk.ref(db, 'staffCreations/fake'), { actorUid: 'staff', actorName: 'Staff', actionType: 'createTimer', atMs: Date.now(), seat: 'C48', countsAsSeatCheckIn: true }));
     await action("savePreferences", { theme: "auto", avatar: "cat" });
+    assert.equal((await sdk.get(sdk.ref(db, 'users/staff/snowfall'))).val(), 'normal');
+    for (const snowfall of ['low', 'normal', 'very-high', 'high']) {
+      await action('savePreferences', { theme: 'winter', avatar: 'cat', snowfall });
+      assert.equal((await sdk.get(sdk.ref(db, 'users/staff/snowfall'))).val(), snowfall);
+    }
+    await action('savePreferences', { theme: 'winter', avatar: 'cat' });
+    assert.equal((await sdk.get(sdk.ref(db, 'users/staff/snowfall'))).val(), 'high');
+    await assert.rejects(action('savePreferences', { theme: 'winter', avatar: 'cat', snowfall: 'bad' }), /snowfall/);
+    await assertFails(sdk.set(sdk.ref(db, 'users/staff/snowfall'), 'bad'));
+    await assertFails(sdk.set(sdk.ref(db, 'users/manager/snowfall'), 'high'));
     assert.equal((await sdk.get(sdk.ref(db, "users/staff/motion"))).val(), 'system');
     await action('savePreferences', { theme: 'auto', avatar: 'cat', motion: 'reduced' });
     assert.equal((await sdk.get(sdk.ref(db, 'users/staff/motion'))).val(), 'reduced');

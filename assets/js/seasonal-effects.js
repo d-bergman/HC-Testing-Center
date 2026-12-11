@@ -1,15 +1,18 @@
+import { seasonalParticleCount } from './seasonal-density.mjs';
 const canvas = document.createElement("canvas");
 canvas.className = "winter-snow";
 canvas.setAttribute("aria-hidden", "true");
 const context = canvas.getContext("2d");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let flakes = [], frame = 0, previous = 0;
+let configuration = '';
 function resize() {
   const ratio = Math.min(devicePixelRatio || 1, 2);
   canvas.width = innerWidth * ratio;
   canvas.height = innerHeight * ratio;
+  if (!context) return;
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  flakes = Array.from({ length: Math.min(70, Math.round(innerWidth / 28)) }, () => ({
+  flakes = Array.from({ length: seasonalParticleCount(innerWidth, document.documentElement.dataset.theme, document.documentElement.dataset.snowfall) }, () => ({
     x: Math.random() * innerWidth, y: Math.random() * innerHeight,
     radius: 1 + Math.random() * 2, speed: 10 + Math.random() * 18,
     phase: Math.random() * Math.PI * 2, drift: 5 + Math.random() * 12,
@@ -59,12 +62,17 @@ function update() {
   cancelAnimationFrame(frame); previous = 0;
   const enabled = context && ["winter", "fall"].includes(document.documentElement.dataset.theme) && document.body.dataset.authReady && !reducedMotion.matches && document.documentElement.dataset.motion !== 'reduced' && !document.hidden;
   if (!enabled) { canvas.remove(); return; }
-  if (!canvas.isConnected) { document.body.appendChild(canvas); resize(); }
+  const host = document.fullscreenElement || document.body;
+  const nextConfiguration = [innerWidth, innerHeight, devicePixelRatio, document.documentElement.dataset.theme, document.documentElement.dataset.snowfall].join('|');
+  const moved = canvas.parentElement !== host;
+  if (canvas.parentElement !== host) host.appendChild(canvas);
+  if (moved || configuration !== nextConfiguration) { resize(); configuration = nextConfiguration; }
   frame = requestAnimationFrame(draw);
 }
-new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-motion"] });
+new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-motion", "data-snowfall"] });
 new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ["data-auth-ready"] });
 document.addEventListener("visibilitychange", update);
+document.addEventListener('fullscreenchange', update);
 reducedMotion.addEventListener("change", update);
 window.addEventListener("resize", resize);
 update();

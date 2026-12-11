@@ -15,6 +15,7 @@ import { polishSidebar, organizeHeader } from "./sidebar.js";
 import { resolveTheme } from "./theme-calendar.mjs";
 import { APP_VERSION } from "./update-check.mjs";
 import { PROFILE_ICONS, normalizeProfileIcon } from "./profile-icons.mjs";
+import { normalizeSnowfall } from './seasonal-density.mjs';
 
 export let currentProfile = null;
 export let displaySettings = { displayTheme: "winter", untimedInstructors: ["Thoele", "Shryock"] };
@@ -33,11 +34,17 @@ export function hasRole(minimum) {
 export function refreshIcons(root = document) { createIcons({ icons, root, attrs: { "aria-hidden": "true" } }); }
 
 function applyTheme() {
+  document.documentElement.dataset.snowfall = normalizeSnowfall(currentProfile?.snowfall);
   document.documentElement.dataset.motion = currentProfile?.motion === 'reduced' ? 'reduced' : 'system';
   document.documentElement.dataset.seatStyle = currentProfile?.seatStyle === 'tinted' ? 'tinted' : 'standard';
   const popout = document.body.classList.contains("timer-window-body");
   const selection = popout ? displaySettings.displayTheme || "default" : currentProfile?.theme || "default";
   document.documentElement.dataset.theme = resolveTheme(selection);
+  updateSnowfallField();
+}
+function updateSnowfallField() {
+  const field = document.getElementById('accountSnowfallField');
+  if (field) field.hidden = resolveTheme(document.getElementById('accountTheme').value) !== 'winter';
 }
 setInterval(applyTheme, 60_000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) applyTheme(); });
@@ -117,6 +124,7 @@ function mountAccountCorner() {
     <form id="accountPreferencesForm"><div class="modal-body"><p id="accountProfileDetail" class="text-secondary-custom"></p>
       <label for="accountTheme" class="form-label">Theme</label><select id="accountTheme" class="form-select"><option value="auto">Auto</option><option value="default">Default</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option></select>
       <label for="accountMotion" class="form-label mt-3">Motion</label><select id="accountMotion" class="form-select"><option value="system">System Default</option><option value="reduced">Reduced Motion</option></select>
+      <div id="accountSnowfallField" hidden><label for="accountSnowfall" class="form-label mt-3">Snowfall amount</label><select id="accountSnowfall" class="form-select"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High (2x)</option><option value="very-high">Very High (5x)</option></select></div>
       <label for="accountSeatStyle" class="form-label mt-3">Lab seat colors</label><select id="accountSeatStyle" class="form-select"><option value="standard">Standard</option><option value="tinted">Tinted</option></select>
       <label for="accountAvatarPicker" class="form-label mt-3">Profile icon</label>
       <input id="accountAvatar" type="hidden" />
@@ -143,11 +151,14 @@ function mountAccountCorner() {
     if (option) showIconSelection(option.dataset.profileIcon);
   });
   refreshIcons(modal);
+  document.getElementById('accountTheme').addEventListener('change', updateSnowfallField);
   document.getElementById("accountPreferencesBtn").addEventListener("click", () => {
     document.getElementById("accountProfileDetail").textContent = `${currentProfile.name} - ${currentProfile.role}`;
     document.getElementById("accountTheme").value = currentProfile.theme || "default";
     document.getElementById("accountMotion").value = currentProfile.motion === 'reduced' ? 'reduced' : 'system';
     document.getElementById("accountSeatStyle").value = currentProfile.seatStyle === 'tinted' ? 'tinted' : 'standard';
+    document.getElementById('accountSnowfall').value = normalizeSnowfall(currentProfile.snowfall);
+    updateSnowfallField();
     showIconSelection(currentProfile.avatar);
     document.getElementById("accountPreferencesError").textContent = "";
     instance.show();
@@ -155,7 +166,7 @@ function mountAccountCorner() {
   document.getElementById("accountPreferencesForm").addEventListener("submit", event => {
     event.preventDefault();
     pending(event.currentTarget.querySelector('[type="submit"]'), async () => {
-      await dashboardAction("savePreferences", { theme: document.getElementById("accountTheme").value, avatar: document.getElementById("accountAvatar").value, motion: document.getElementById("accountMotion").value, seatStyle: document.getElementById("accountSeatStyle").value });
+      await dashboardAction("savePreferences", { theme: document.getElementById("accountTheme").value, avatar: document.getElementById("accountAvatar").value, motion: document.getElementById("accountMotion").value, seatStyle: document.getElementById("accountSeatStyle").value, snowfall: document.getElementById('accountSnowfall').value });
       instance.hide();
     }, document.getElementById("accountPreferencesError"));
   });

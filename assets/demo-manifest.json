@@ -1,16 +1,16 @@
 {
-  "version": "3.3.1",
+  "version": "3.4.0",
   "entries": {
-    "assets/js/metrics.js": "assets/demo-dist/metrics-UNRCDQUU.js",
-    "assets/js/history.js": "assets/demo-dist/history-ZHD2HN34.js",
-    "assets/js/app.js": "assets/demo-dist/app-QWQPXAQG.js",
-    "assets/js/admin.js": "assets/demo-dist/admin-XAPOTBFM.js",
-    "assets/js/active-timers.js": "assets/demo-dist/active-timers-XS2SV7YL.js",
-    "assets/js/global-alarm.js": "assets/demo-dist/global-alarm-MPXFDVZC.js",
-    "assets/js/directory.js": "assets/demo-dist/directory-PJZOICU3.js",
-    "assets/js/resources.js": "assets/demo-dist/resources-BFDGRCJJ.js",
-    "assets/js/guides.js": "assets/demo-dist/guides-KRWYCGXN.js",
-    "assets/js/faq.js": "assets/demo-dist/faq-GYI4VGKT.js"
+    "assets/js/metrics.js": "assets/demo-dist/metrics-SN6CT2GX.js",
+    "assets/js/history.js": "assets/demo-dist/history-5J76KIC5.js",
+    "assets/js/app.js": "assets/demo-dist/app-O76IL2CL.js",
+    "assets/js/admin.js": "assets/demo-dist/admin-MRMF35NM.js",
+    "assets/js/active-timers.js": "assets/demo-dist/active-timers-RSDGTGA3.js",
+    "assets/js/global-alarm.js": "assets/demo-dist/global-alarm-E62ZGVES.js",
+    "assets/js/directory.js": "assets/demo-dist/directory-42DX7XHW.js",
+    "assets/js/resources.js": "assets/demo-dist/resources-ROPRT7A4.js",
+    "assets/js/guides.js": "assets/demo-dist/guides-LUBYCTCK.js",
+    "assets/js/faq.js": "assets/demo-dist/faq-5PEZTDDU.js"
   },
   "inputs": [
     "assets/js/update-check.mjs",
@@ -35,6 +35,7 @@
     "assets/js/feedback-model.mjs",
     "assets/js/feedback.js",
     "assets/js/sidebar.js",
+    "assets/js/seasonal-density.mjs",
     "assets/js/tooltips.js",
     "assets/js/seasonal-effects.js",
     "assets/js/brand-protection.js",
@@ -63,6 +64,8 @@
     "assets/js/guides.js",
     "assets/js/faq.js",
     "assets/js/staff-leaderboard.js",
+    "assets/js/occupancy-metrics.mjs",
+    "assets/js/occupancy-view.js",
     "assets/js/metrics.js",
     "assets/js/history-model.mjs",
     "assets/js/history.js"

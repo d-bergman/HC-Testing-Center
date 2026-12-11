@@ -10,6 +10,7 @@ import { requireSession } from "./session.js";
 import { escapeHtml as esc, pending, safeMarkdown, safeUrl, snapshotRecords } from "./safe-ui.js";
 import { trackOpen } from "./reference-service.js";
 import "./staff-leaderboard.js";
+import './occupancy-view.js';
 await requireSession();
 
 const historyRef = ref(db, "history");

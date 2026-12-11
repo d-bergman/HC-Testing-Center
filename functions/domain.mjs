@@ -102,6 +102,7 @@ export function mutateWorkspace(state, action, data, actor, now, operationId) {
   requireRole(actor);
   state ||= {};
   const previousSeat = state.timers?.[data.id]?.seat || state.seatStatuses?.[data.id]?.seat;
+  let countsAsSeatCheckIn = false;
   state.timers ||= {};
   state.seatStatuses ||= {};
   state.seatClaims ||= {};
@@ -161,6 +162,9 @@ export function mutateWorkspace(state, action, data, actor, now, operationId) {
           paused: true, endAt: null, alarmDismissed: false, alarmGeneration: (record.alarmGeneration || 0) + 1 });
       }
     } else Object.assign(record, sessionFields(state, data));
+    countsAsSeatCheckIn = !editing && (kind === 'timer' || record.status === 'Occupied');
+    if (countsAsSeatCheckIn) record.checkedInAtMs = now;
+    if (kind === 'seatStatus') record.seatCheckInRecorded = previous?.seatCheckInRecorded === true || previous?.status === 'Occupied' || countsAsSeatCheckIn;
     touch(record, actor, now);
     state[collection][id] = record;
     delete state.seatClaims[seat];
@@ -211,6 +215,9 @@ export function mutateWorkspace(state, action, data, actor, now, operationId) {
   } else if (action === "checkInSession") {
     const record = entry(state, "seatStatus", data.id).record;
     if (record.status !== "Reserved") throw new DomainError("This session is already checked in.", 409);
+    countsAsSeatCheckIn = record.seatCheckInRecorded !== true;
+    if (countsAsSeatCheckIn) record.checkedInAtMs = now;
+    record.seatCheckInRecorded = true;
     record.status = "Occupied";
     touch(record, actor, now);
   } else if (action === "setFlag") {
@@ -251,6 +258,10 @@ export function mutateWorkspace(state, action, data, actor, now, operationId) {
     state.actionLog[operationId] = {
       actorUid: actor.uid, actorName: actor.name, action: action === "toggleTimer" ? (record.paused ? "Timer paused" : "Timer started") : labels[action] || action,
       actionType: action, target: id, atMs: now,
+      ...(['createTimer', 'createSession', 'checkInSession'].includes(action) ? {
+        seat: record.seat,
+        countsAsSeatCheckIn
+      } : {}),
       detail: record?.seat || previousSeat || data.seat || (action === "clearTimers" ? `${data.entries.length} timers` : ""),
       countsAsStudentEntry: action === "createTimer" || action === "createSession"
     };

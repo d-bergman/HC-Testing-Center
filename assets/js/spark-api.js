@@ -66,8 +66,9 @@ async function deliverPending() {
         if (!(await get(ref(db, `activityReceipts/${id}`))).exists()) {
           writes[`actionLog/${id}`] = item.log;
           writes[`activityReceipts/${id}`] = { actorUid: user.uid, atMs: item.log.atMs };
-          if (["createTimer", "createSession"].includes(item.log.actionType)) writes[`staffCreations/${id}`] = {
-            actorUid: user.uid, actorName: item.log.actorName, actionType: item.log.actionType, atMs: item.log.atMs
+          if (["createTimer", "createSession", "checkInSession"].includes(item.log.actionType)) writes[`staffCreations/${id}`] = {
+            actorUid: user.uid, actorName: item.log.actorName, actionType: item.log.actionType, atMs: item.log.atMs,
+            ...(item.log.seat ? { seat: item.log.seat, countsAsSeatCheckIn: item.log.countsAsSeatCheckIn === true } : {})
           };
         }
       }
@@ -96,7 +97,9 @@ export async function sparkAction(action, input = {}) {
     const avatar = normalizeProfileIcon(data.avatar);
     const motion = (data.motion ?? user.motion) === 'reduced' ? 'reduced' : 'system';
     const seatStyle = (data.seatStyle ?? user.seatStyle) === 'tinted' ? 'tinted' : 'standard';
-    await update(ref(db, `users/${user.uid}`), { theme: data.theme, avatar, motion, seatStyle }); return {};
+    const snowfall = data.snowfall ?? user.snowfall ?? 'normal';
+    if (!['low', 'normal', 'high', 'very-high'].includes(snowfall)) throw new Error('Choose a valid snowfall amount.');
+    await update(ref(db, `users/${user.uid}`), { theme: data.theme, avatar, motion, seatStyle, snowfall }); return {};
   }
   if (action === "saveDisplaySettings") {
     requireRole(user, "Manager");

@@ -8,6 +8,16 @@ const timer = { id: 'timer1', lab: 'C', seat: 'C1', student: 'Test', test: 'Thoe
 const session = { id: 'session1', lab: 'B', seat: 'B1', student: 'Sample', testType: 'Placement', status: 'Occupied', createdAtMs: now, revision: 1 };
 const mutate = (state, action, data, actor = manager) => mutateWorkspace(structuredClone(state), action, data, actor, now + 2000, 'recovery-operation');
 
+test('recovery preserves check-in timestamps and prevents counting previously checked-in sessions again', () => {
+  const record = { ...session, checkedInAtMs: now, seatCheckInRecorded: true };
+  const backup = makeBackup({ B1: { session: record } }, now);
+  const restored = mutate({}, 'restoreBackup', { backup }).seatStatuses.session1;
+  assert.equal(restored.checkedInAtMs, now); assert.equal(restored.seatCheckInRecorded, true);
+  const edited = mutate({ seatStatuses: { session1: restored } }, 'editSession', { ...restored, id: 'session1', status: 'Reserved', revision: restored.revision });
+  const checked = mutate(edited, 'checkInSession', { id: 'session1' });
+  assert.equal(checked.actionLog['recovery-operation'].countsAsSeatCheckIn, false);
+});
+
 test('clearing requires a backup covering every current record and rejects stale or new entries', () => {
   const backup = makeBackup({ C1: { timer } }, now);
   assert.equal(backupCoversRecords(backup, backup.entries), true);

@@ -49,10 +49,12 @@ export function previewBackup(backup, seats = {}) {
 
 // Only known record fields are restored; backup metadata never grants account access.
 export function restoredRecord(record, actor, now) {
-  const allowed = ['id','lab','seat','student','test','testType','status','instructorLastName','calculatorBorrowed','flag','createdAtMs','createdAt','createdBy','createdByName','durationSeconds','paused','pausedRemaining','closingDeadlineMs','endAt','alarmDismissed','alarmGeneration'];
+  const allowed = ['id','lab','seat','student','test','testType','status','instructorLastName','calculatorBorrowed','flag','checkedInAtMs','createdAtMs','createdAt','createdBy','createdByName','durationSeconds','paused','pausedRemaining','closingDeadlineMs','endAt','alarmDismissed','alarmGeneration'];
   const result = Object.fromEntries(allowed.filter(key => record[key] != null).map(key => [key, record[key]]));
   for (const key of ['createdAt','createdBy','createdByName','instructorLastName']) if (result[key] != null && (typeof result[key] !== 'string' || result[key].length > 128)) delete result[key];
   result.calculatorBorrowed = record.calculatorBorrowed === true;
+  if (!Number.isFinite(result.checkedInAtMs) || !Number.isFinite(new Date(result.checkedInAtMs).getTime())) delete result.checkedInAtMs;
+  if (record.status) result.seatCheckInRecorded = record.seatCheckInRecorded === true || record.status === 'Occupied';
   result.flag = ['ADS','Misconduct','Broken'].includes(record.flag) ? record.flag : 'none';
   result.alarmDismissed = record.alarmDismissed === true;
   result.alarmGeneration = Number.isSafeInteger(record.alarmGeneration) && record.alarmGeneration >= 0 ? record.alarmGeneration : 0;

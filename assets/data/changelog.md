@@ -1,3 +1,30 @@
+# Version 3.4.0 - December 11, 2026
+
+## Added
+
+- Added an Occupancy tab with recorded peak occupancy, peak time, and hourly peak occupied seats, filtered by period and lab in Central Time.
+- Included retained history and current seats, merged overlapping records for the same seat, and excluded reserved and broken seats from occupancy estimates.
+- Added coverage notes for missing historical check-in and move details, and recorded check-in timestamps for new entries.
+- Added Favorite Seat to Staff metrics, showing the most-used checked-in seat, usage count, and tied favorites for the selected period.
+- Preserved seat check-in metrics independently of Action Log retention. Reservations count on check-in; edits, moves, and recovery restores do not count.
+- Added fictional favorite-seat data to the isolated demonstration.
+- Added a winter-only Snowfall amount setting in My Profile: Low (half density), Normal, High (2x), and Very High (5x). Normal retains the previous particle count.
+- Saved snowfall preferences follow the signed-in employee into the timer pop-out and respect Reduced Motion.
+- Added equivalent snowfall controls to the isolated demo.
+
+## Fixed
+
+- Treated invalid or inconsistent check-in timestamps as estimates rather than exact occupancy data.
+
+- Prevented repeated reservation check-ins from inflating favorite-seat statistics for the same session.
+- Kept demo theme controls synchronized with the selected theme and avoided restarting snowfall for unchanged preferences.
+- Kept seasonal effects visible when the timer pop-out enters browser fullscreen, including on a second monitor, by attaching the effects canvas to the fullscreen element.
+- Reattached effects on fullscreen exit and recalculated canvas resolution for viewport and monitor changes without adding another animation loop.
+
+## Deployment
+
+- Updated RTDB validation for snowfall preferences and durable seat check-in metrics. Publish the matching rules during release; production rules remain unchanged.
+
 # Version 3.3.1 - December 5, 2026
 
 ## Fixed

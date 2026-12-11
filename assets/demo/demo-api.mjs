@@ -19,7 +19,9 @@ export async function dashboardAction(action, input = {}) {
   if (action === "savePreferences") {
     if (!THEMES.includes(input.theme)) throw new Error("Choose a valid theme.");
     const profile = readDemo(`users/${REVIEWER_UID}`);
-    writeDemo(`users/${REVIEWER_UID}`, { ...profile, theme: input.theme, avatar: input.avatar || 'clipboard', motion: (input.motion ?? profile.motion) === 'reduced' ? 'reduced' : 'system', seatStyle: (input.seatStyle ?? profile.seatStyle) === 'tinted' ? 'tinted' : 'standard' }); return {};
+    const snowfall = input.snowfall ?? profile.snowfall ?? 'normal';
+    if (!['low', 'normal', 'high', 'very-high'].includes(snowfall)) throw new Error('Choose a valid snowfall amount.');
+    writeDemo(`users/${REVIEWER_UID}`, { ...profile, theme: input.theme, avatar: input.avatar || 'clipboard', motion: (input.motion ?? profile.motion) === 'reduced' ? 'reduced' : 'system', seatStyle: (input.seatStyle ?? profile.seatStyle) === 'tinted' ? 'tinted' : 'standard', snowfall }); return {};
   }
   if (action === "saveDisplaySettings") {
     const names = String(input.untimedInstructors || "").split(/[,\n]/).map(name => name.trim()).filter(Boolean);
@@ -48,7 +50,7 @@ export async function dashboardAction(action, input = {}) {
   current.workspace.seats = seats; current.history = next.history; current.actionLog = next.actionLog; current.announcements = next.announcements;
   current.claimConnections["isolated-demo-window"] = { uid: REVIEWER_UID, atMs: actualNow };
   const log = next.actionLog[id];
-  if (log && ["createTimer", "createSession"].includes(log.actionType)) current.staffCreations[id] = { actorUid: log.actorUid, actorName: log.actorName, actionType: log.actionType, atMs: log.atMs };
+  if (log && ["createTimer", "createSession", "checkInSession"].includes(log.actionType)) current.staffCreations[id] = { actorUid: log.actorUid, actorName: log.actorName, actionType: log.actionType, atMs: log.atMs, seat: log.seat, countsAsSeatCheckIn: log.countsAsSeatCheckIn === true };
   replaceDemo(current); return { ok: true, id: input.id || id };
 }
 export const sparkAction = dashboardAction;

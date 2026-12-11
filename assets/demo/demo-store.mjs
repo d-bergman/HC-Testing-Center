@@ -17,7 +17,7 @@ export function initialDemoData(now = Date.now()) {
   for (let index = 0; index < 18; index++) {
     const id = `demo-action-${index}`, actorUid = index % 2 ? REVIEWER_UID : "demo-colleague", actorName = index % 2 ? "Demo Reviewer" : "Sample Colleague", atMs = now - index * 60_000, actionType = index % 3 ? "createTimer" : "createSession";
     actionLog[id] = { actorUid, actorName, actionType, action: actionType === "createTimer" ? "Timer created" : "Session created", target: "C1", detail: "Fictional demonstration entry", atMs, countsAsStudentEntry: true };
-    staffCreations[id] = { actorUid, actorName, actionType, atMs };
+    staffCreations[id] = { actorUid, actorName, actionType, atMs, seat: index % 2 ? (index % 3 ? 'C16' : 'B7') : 'C1', countsAsSeatCheckIn: true };
   }
   return { users: { [REVIEWER_UID]: { ...demoProfile }, "demo-colleague": { uid: "demo-colleague", name: "Sample Colleague", email: "colleague@example.invalid", role: "Regular", active: true } },
     workspace: { schemaVersion: 1, seats }, claimConnections: {}, presence: { reviewer: { uid: REVIEWER_UID, name: "Demo Reviewer" }, colleague: { uid: "demo-colleague", name: "Sample Colleague" } },

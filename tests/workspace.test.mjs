@@ -10,6 +10,21 @@ const timerData = { lab: "C", seat: "C1", student: "Example", test: "Shryock", r
 const sessionData = { lab: "C", seat: "C1", student: "Example", testType: "CNA", status: "Occupied", connectionId: "desk-1" };
 const mutate = (state, action, data, id = "record", actor = staff, at = now) => mutateWorkspace(structuredClone(state), action, data, actor, at, id);
 
+test('favorite-seat check-ins attribute the actual employee and cannot double count a reopened session', () => {
+  let state = mutate({}, 'createSession', { ...sessionData, status: 'Reserved' });
+  assert.equal(state.actionLog.record.countsAsSeatCheckIn, false);
+  state = mutate(state, 'checkInSession', { id: 'record' }, 'check-in', manager);
+  assert.equal(state.actionLog['check-in'].actorUid, manager.uid);
+  assert.equal(state.actionLog['check-in'].countsAsSeatCheckIn, true);
+  assert.equal(state.seatStatuses.record.checkedInAtMs, now);
+  assert.throws(() => mutate(state, 'checkInSession', { id: 'record' }, 'duplicate'), /already checked in/);
+  state = mutate(state, 'editSession', { ...sessionData, id: 'record', status: 'Reserved', revision: state.seatStatuses.record.revision }, 'reserve');
+  state = mutate(state, 'checkInSession', { id: 'record' }, 'second-check-in');
+  assert.equal(state.actionLog['second-check-in'].countsAsSeatCheckIn, false);
+  const occupied = mutate({}, 'createSession', sessionData);
+  assert.equal(occupied.actionLog.record.countsAsSeatCheckIn, true);
+});
+
 test("session ADS availability excludes CLEP, TEAS, CNA and GED only", () => {
   for (const type of ["CLEP", "TEAS", "CNA", "GED", "Unknown"]) assert.equal(sessionSupportsAds(type), false);
   for (const type of ["Placement", "Untimed", "HonorLock", "Blackboard", "Other"]) assert.equal(sessionSupportsAds(type), true);

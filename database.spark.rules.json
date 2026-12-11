@@ -35,6 +35,7 @@
         ".write": "(auth != null && root.child('users').child(auth.uid).child('active').val() == true && root.child('users').child(auth.uid).child('role').val().matches(/^(Regular|Elevated|Manager|Developer)$/)) && auth.uid == $uid && data.exists() && newData.exists() && newData.child('name').val() == data.child('name').val() && newData.child('email').val() == data.child('email').val() && newData.child('role').val() == data.child('role').val() && newData.child('active').val() == data.child('active').val() && newData.child('uid').val() == data.child('uid').val()",
         "motion": { ".validate": "newData.isString() && newData.val().matches(/^(system|reduced)$/)" },
         "seatStyle": { ".validate": "newData.isString() && newData.val().matches(/^(standard|tinted)$/)" },
+        "snowfall": { ".validate": "newData.isString() && newData.val().matches(/^(low|normal|high|very-high)$/)" },
         "theme": {
           ".validate": "newData.isString() && newData.val().matches(/^(auto|default|winter|spring|summer|fall)$/)"
         },
@@ -194,10 +195,10 @@
     "staffCreations": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() == true && root.child('users').child(auth.uid).child('role').val().matches(/^(Regular|Elevated|Manager|Developer)$/)",
       "$id": {
-        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() == true && root.child('users').child(auth.uid).child('role').val().matches(/^(Regular|Elevated|Manager|Developer)$/) && !data.exists() && newData.exists() && root.child('workspace/outbox').child($id).child('actorUid').val() == auth.uid && root.child('workspace/outbox').child($id).child('log').child('actionType').val().matches(/^(createTimer|createSession)$/)",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() == true && root.child('users').child(auth.uid).child('role').val().matches(/^(Regular|Elevated|Manager|Developer)$/) && !data.exists() && newData.exists() && root.child('workspace/outbox').child($id).child('actorUid').val() == auth.uid && root.child('workspace/outbox').child($id).child('log').child('actionType').val().matches(/^(createTimer|createSession|checkInSession)$/)",
         ".validate": "newData.hasChildren(['actorUid','actorName','actionType','atMs'])",
         "$field": {
-          ".validate": "($field == 'actorUid' || $field == 'actorName' || $field == 'actionType' || $field == 'atMs') && newData.val() == root.child('workspace/outbox').child($id).child('log').child($field).val()"
+          ".validate": "($field == 'actorUid' || $field == 'actorName' || $field == 'actionType' || $field == 'atMs' || $field == 'seat' || $field == 'countsAsSeatCheckIn') && newData.val() == root.child('workspace/outbox').child($id).child('log').child($field).val()"
         }
       }
     },

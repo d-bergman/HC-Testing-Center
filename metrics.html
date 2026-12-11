@@ -11,8 +11,8 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="assets/css/main.css?v=3.3.1" />
-  <link rel="stylesheet" href="assets/css/session.css?v=3.3.1" />
+  <link rel="stylesheet" href="assets/css/main.css?v=3.4.0" />
+  <link rel="stylesheet" href="assets/css/session.css?v=3.4.0" />
   <link rel="icon" type="image/png" href="assets/img/favicon.png" />
 </head>
 
@@ -71,10 +71,18 @@
     All Time
   </button>
 </li>
+        <li class="nav-item flex-fill"><button id="occupancyMetricsTab" class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#occupancyMetricsPane" type="button" role="tab" aria-controls="occupancyMetricsPane" aria-selected="false">Occupancy</button></li>
         <li class="nav-item flex-fill"><button id="staffMetricsTab" class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#staffMetricsPane" type="button" role="tab" aria-controls="staffMetricsPane" aria-selected="false">Staff</button></li>
       </ul>
 
       <div class="tab-content">
+        <section id="occupancyMetricsPane" class="tab-pane fade" role="tabpanel" aria-labelledby="occupancyMetricsTab">
+          <div class="occupancy-toolbar"><h2>Recorded Seat Occupancy</h2><div class="d-flex gap-2"><select id="occupancyPeriod" class="form-select" aria-label="Occupancy period"><option value="today">Today</option><option value="week">This Week</option><option value="month">This Month</option><option value="lastMonth">Last Month</option><option value="all">All Time</option></select><select id="occupancyLab" class="form-select" aria-label="Occupancy lab"><option value="all">All Labs</option><option value="C">Lab C</option><option value="B">Lab B</option></select></div></div>
+          <div class="metric-card"><div class="metric-label">Peak Occupied Seats</div><strong id="occupancyPeak" class="metric-value">0 / 79</strong><div id="occupancyPeakTime" class="metric-detail"></div></div>
+          <h2 class="mt-4">Occupancy by Hour</h2><p class="text-secondary-custom">Peak occupied seats within each hour · Central Time</p>
+          <div id="occupancyHours" class="occupancy-hours"></div>
+          <p id="occupancyCoverage" class="text-secondary-custom small mt-3"></p><p id="occupancyError" role="alert" class="password-error"></p>
+        </section>
         <section class="tab-pane fade" id="staffMetricsPane" role="tabpanel" aria-labelledby="staffMetricsTab">
           <div class="staff-board-toolbar"><div><h2><i data-lucide="trophy"></i>Staff Leaderboard</h2><span id="staffBoardTotal" class="text-secondary-custom"></span></div><select id="staffBoardPeriod" class="form-select" aria-label="Leaderboard period"><option value="all">All Time</option><option value="month">This Month</option><option value="today">Today</option></select></div>
           <div id="staffBoard" aria-live="polite"></div>
@@ -190,7 +198,7 @@
 </div>
 <audio id="globalTimerSound" src="assets/audio/Alarm09.wav" preload="auto"></audio>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script type="module" src="assets/dist/global-alarm-MCJUNQRB.js"></script>
-  <script type="module" src="assets/dist/metrics-XWJ2IGX7.js"></script>
+  <script type="module" src="assets/dist/global-alarm-YH5KPC65.js"></script>
+  <script type="module" src="assets/dist/metrics-CNVMJCME.js"></script>
 </body>
 </html>
